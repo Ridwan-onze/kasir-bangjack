@@ -292,6 +292,15 @@ main{padding:10px 12px 112px}
 .lunas b{font-size:40px}
 .lunas .lrp{font-size:28px}
 @media (max-width:340px){.menu{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* QRIS masuk (15 Des 2026) */
+.qris-cek{width:100%;border-radius:12px;padding:9px 12px;font-size:13px;font-weight:600;line-height:1.4;text-align:center;background:var(--krem);color:var(--pudar);border:1.5px dashed var(--garis)}
+.qris-cek.ok{background:#E6F6EC;color:#0f5a30;border:1.5px solid var(--hijau)}
+.qris-cek.beda{background:#FFF4D6;color:#6b4e00;border:1.5px solid var(--kuning)}
+.qris-cek b{font-size:15px}
+.titik{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--pudar);margin-right:6px;vertical-align:middle;animation:kedip 1.2s infinite}
+@keyframes kedip{50%{opacity:.25}}
+.notif.qris{background:#0f7a3d;font-size:15px}
+.qkunci{width:100%;font:600 12px ui-monospace,monospace;padding:8px;border-radius:10px;border:1.5px solid var(--garis);background:var(--krem);color:var(--tinta)}
 </style>
 </head>
 <body>
@@ -441,6 +450,19 @@ main{padding:10px 12px 112px}
       <input type="file" id="fImpor" accept=".json,application/json" hidden>
       <p class="pasang" id="bInfo" style="margin:10px 0 0">Cadangan menyimpan transaksi periode terpilih ke file .json. Impor dipakai untuk memasukkan file cadangan.</p>
     </div>
+    <div class="kartu" id="kartuQris" hidden>
+      <h3>QRIS masuk → aplikasi kasir</h3>
+      <p class="pasang" style="margin:0 0 8px">Alamat ini dipasang di <b>MacroDroid</b> di HP yang ada Livin' Merchant. Setiap notif pembayaran QRIS masuk diteruskan ke HP kasir. <b>Jangan dibagikan</b>: siapa pun yang tahu alamat ini bisa mengirim notif palsu.</p>
+      <div class="seg">
+        <button id="qTampil">Tampilkan alamat</button>
+        <button id="qUji">Kirim notif uji</button>
+      </div>
+      <div id="qBox" hidden style="margin-top:8px">
+        <input class="qkunci" id="qUrl" readonly aria-label="Alamat untuk MacroDroid">
+        <button class="btn-kecil" id="qSalin" style="margin-top:6px">Salin alamat</button>
+      </div>
+      <p class="pasang" id="qInfo" style="margin:8px 0 0"></p>
+    </div>
     <div class="kartu pasang">
       <h3>Pasang di HP</h3>
       Android: buka aplikasi ini di <b>Chrome</b>, ketuk <b>⋮</b>, lalu pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>. iPhone: buka di <b>Safari</b>, ketuk <b>Bagikan</b>, lalu <b>Tambahkan ke Layar Utama</b>.
@@ -482,6 +504,7 @@ main{padding:10px 12px 112px}
       <button class="qris-img" id="qrisImg" aria-label="Perbesar QRIS"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAcgAAAHIAQAAAADi2kdHAAAD/klEQVR42u1c24qcYQhLSt//ldMLo59Db8pCwYHsLrPDP+ON4ilGKfzw5xciGclI/l/J3wDrnQBQhAAKhChC3I/rxd+Obi9KUqD6je1VFh0zwpasf/Pt6PasJEk7HcuQ9Uy2LymQduH5dnR7NN4uZ7XFQEAsC4vlqSLg8Bvdfok9hfJJW68sCIgOvWPv6Pa0PdWptD1RnSlZxsQ2paLbu5KQxkz/9tti0e3R+vaz1nWi7Dp3lbzbOaPbw/2n0K0mtS288if6I05JFN0elRQhSHCzInRl261LW9eGB8Ho9q6ku02HUhHga0i3WUUuF41ur/onQEjsrGnkQAUoNMZQuVSvJ41ur0qW8Tqs0nUsjQ3RbxsPFEgxuj2M3zaW565z95uUwXmXthVsqej2sqQEFkw7jglDtqsgIsgqhuKfl/Eh7sbyYbh6fxvv64lMdHsX7+uA+hzUWJ/cbgqNAdL9THR7tr7V4ETTtIiARHHgIjsoJ5NGt7iK32qBuIBqxjIPpI//Fgh+ezbeavNJsApequGij1BcI5fo9q5kl7RV6WpoCA+D5/uaY3B0e1Wy8VtjfSvu9mylfLSR3YrG0e3ReNuV0KtdTTGZVw1rzFFYibc4jMeTVcx66lldyqNxis9TjfLGPy9LqsCfCbRuNjHMMIJyfVSTmOBDp/lgBcpW9cquaBd7uhpPdRkc/Pb4vKzDqaCKvs6h/lBSD9CqwI1/fgN+S9F9Jifw9njUUG4/jz1xet+Be4MFbbvF0OSetIjZXzndfxbix9pxGPAPw9A0IczQoFLfXs+f/Nh1aLyoIT9OvdSQQuLtZb4mF/eWel1LTcgKPnj7K8q87Hr/qWYlqJqWeSm6kPlDmGEoo1vcnZf1BMyorXpkVrCuNN/rlApl3+HwvsPsIGGWszcxbFGsDTdknn1aUhQe9jNzUFLkuKc/eJO16PZovNWLrh8khWbH7/blUaoTbw/vlz3GraGgQREeaV4vOiP3MI7zqXu7nu+l+XwfyNEjVke3p/F4dQoVHzREihWNi0Vd0JByD+P4/aFBiLi2HtxyogdqHLQh92qO589eSmlzrrNDnUEH6Jt97ej2rn8SdDQdOG8tQTTHpD9I/jyePylVVpR6Nla7n+4/h8Qpg/HB+07jCQbkH4vIjsh3EmxOEvX5muj2+n0T7sG13gWMdSmjF8yi2y+4P1RwUMFFerPsh8S/C0TBh07vr6zoukCEJm76dOpOoeH3nZ6XAX8jtQ+Hl2bHYeO70e1xSYqefr5ls306YYibmZd9xX1NNenLzITmTs/jQRty3wTn+Sa7wFVTq3t9F+8Uhil+0e1xPvXguHPxdp5Sjxqv6Uqj2+v3NaOhSEbyluQfIpTBH9oAGNcAAAAASUVORK5CYII=" alt="QRIS Mandiri Dimsum Bang Jack, NMID ID1026640269068"></button>
       <div class="qris-nmid">QRIS Mandiri · Dimsum Bang Jack · NMID ID1026640269068</div>
       <div class="qris-tot"><span>Nominal yang harus dibayar</span><b class="num" id="qrisTotal">Rp0</b></div>
+      <div class="qris-cek" id="qrisCek" hidden></div>
       <p class="qris-cat">Minta pembeli scan, ketik nominal di atas, lalu <b>cek bukti bayar berhasil</b> sebelum tekan simpan.</p>
     </div>
     <button class="btn-nanti" id="btnNanti" hidden>Bayar nanti (catat dulu sebagai belum bayar)</button>
@@ -656,6 +679,7 @@ function setMetode(m){
   $("qrisTotal").textContent = rp(totalNow());
   $("btnSimpan").textContent = m==="qris" ? "Sudah dibayar, simpan" : "Simpan transaksi";
   hitungKembali();
+  qrisLayar();
 }
 function uangDiterima(){return parseInt(($("uang").value||"").replace(/\D/g,""))||0;}
 function hitungKembali(){
@@ -674,7 +698,7 @@ $("mTunai").onclick=()=>setMetode("tunai");
 $("qrisImg").onclick=()=>$("blokQris").classList.toggle("besar");
 $("mQris").onclick=()=>setMetode("qris");
 $("btnBayar").onclick=()=>bukaBayar();
-$("btnBatal").onclick=()=>{$("lembar").hidden=true; bayarCtx=null;};
+$("btnBatal").onclick=()=>{$("lembar").hidden=true; bayarCtx=null; qrisLayar();};
 
 async function simpanTrx(trx){
   if(!db || !sesi || !auth.currentUser) throw new Error("belum login");
@@ -794,16 +818,18 @@ $("btnSimpan").onclick = async ()=>{
     if(bayarCtx && bayarCtx.lunasiId){
       const upd = {status:"lunas", metode, bayar:u, kembali:u-t, tsBayar:now, dibayarOleh:oleh};
       if(P.data) upd.pelanggan = P.data;
+      if(metode==="qris" && qrisCocok) qrisPakai(qrisCocok.id);
       await updateTrx(bayarCtx.lunasiId, upd);
     } else {
       const trx = {id:idBaru(now), ts:now, hari:hariKasir(now), jenis:"jual", status:"lunas",
         items:{...keranjang}, porsi:porsiKeranjang(), harga:HARGA[mode], total:t, metode, bayar:u, kembali:u-t, tsBayar:now, dibayarOleh:oleh};
       if(P.data) trx.pelanggan = P.data;
+      if(metode==="qris" && qrisCocok){ trx.qrisMasuk = {id:qrisCocok.id, bank:qrisCocok.bank||"", jam:jam(qrisCocok.ts)}; qrisPakai(qrisCocok.id); }
       await simpanTrx(trx);
       keranjang={}; renderMenu();
     }
   }catch(e){ $("btnSimpan").disabled=false; toast("Gagal menyimpan. Cek internet lalu coba lagi.",true); return; }
-  $("lembar").hidden=true; bayarCtx=null;
+  $("lembar").hidden=true; bayarCtx=null; qrisLayar();
   tampilLunas(t, metode, u-t, P.data);
   kirimNtfy("Pembayaran masuk", `${oleh} terima ${rp(t)} · ${metode==="qris"?"QRIS":"Tunai"}`, "moneybag");
 };
@@ -905,28 +931,29 @@ function bunyi(nada){
     });
   }catch(e){}
 }
-function beriNotif(jenis, teks){
+function beriNotif(jenis, teks, tanpaSistem){
   const el=document.createElement("button"); el.className="notif "+jenis;
   el.innerHTML=`<span></span><small>${jam(Date.now())}</small>`; el.firstChild.textContent=teks;
   el.onclick=()=>el.remove();
   const w=$("notifWrap"); w.prepend(el); while(w.children.length>4) w.lastChild.remove();
   setTimeout(()=>el.remove(), 30000);
   bunyi(); try{ navigator.vibrate && navigator.vibrate([150,80,150]); }catch(e){}
-  if(document.hidden && "Notification" in window && Notification.permission==="granted" && navigator.serviceWorker){
+  if(!tanpaSistem && document.hidden && "Notification" in window && Notification.permission==="granted" && navigator.serviceWorker){
     navigator.serviceWorker.ready.then(r=>r.showNotification("Dimsum Bang Jack",{body:teks, icon:"icon-192.png", badge:"icon-192.png", tag:"bj-"+Date.now(), vibrate:[150,80,150]})).catch(()=>{});
   }
 }
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden && sesi) aturTombolNotif(); });
 function aturTombolNotif(){
   const owner = !!(sesi && sesi.peran==="owner"), ada = "Notification" in window;
-  $("btnNotif").hidden = !owner || !ada || (Notification.permission==="granted" && !!lsGet("bj_push_ok", ""));
-  if(ada) $("btnNotif").textContent = Notification.permission==="denied" ? "🔕 Notif diblokir" : "🔔 Aktifkan notif";
+  const sudah = owner ? !!lsGet("bj_push_ok", "") : (sesi && lsGet("bj_qris_ok", "")===sesi.u);
+  $("btnNotif").hidden = !sesi || !ada || (Notification.permission==="granted" && sudah);
+  if(ada) $("btnNotif").textContent = Notification.permission==="denied" ? "🔕 Notif diblokir" : owner ? "🔔 Aktifkan notif" : "🔔 Aktifkan notif QRIS";
 }
 $("btnNotif").onclick = async ()=>{
   bunyi([1]);  // membuka izin suara di browser
   if(!("Notification" in window)) return;
   if(Notification.permission==="denied"){ toast("Notifikasi masih diblokir. Tutup paksa aplikasi lalu buka lagi. Kalau tetap, izinkan di Chrome > Setelan > Setelan situs > Notifikasi.",true); return; }
-  let ok=false; try{ ok = await daftarPush(true); }catch(e){}
+  let ok=false; try{ ok = sesi && sesi.peran==="owner" ? await daftarPush(true) : await daftarQris(true); }catch(e){}
   aturTombolNotif();
   toast(ok ? "Notifikasi HP aktif" : (Notification.permission==="granted" ? "Gagal mendaftarkan HP. Cek internet lalu coba lagi." : "Notifikasi belum diizinkan"), !ok);
 };
@@ -1365,7 +1392,7 @@ try{
 function terapkanPeran(){
   const owner = !!(sesi && sesi.peran==="owner");
   bolehHapus = owner;
-  $("kartuExport").hidden = !owner; $("tDash").hidden = !owner;
+  $("kartuExport").hidden = !owner; $("tDash").hidden = !owner; $("kartuQris").hidden = !owner;
   if(PERAN_OWNER!==owner){ tampil=[]; if(unsub){ unsub(); unsub=null; } }
   PERAN_OWNER = owner;
   if(!owner){ rMode="hari"; document.querySelectorAll("#rFilter button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.rp==="hari")); $("tgl").value=hariKasir(Date.now()); $("rBln").hidden=true; $("rThn").hidden=true; $("rRentang").hidden=true; $("tgl").hidden=false; }
@@ -1417,11 +1444,12 @@ if(auth){
       $("login").hidden = true; $("lPass").value = ""; $("lErr").hidden = true;
       terapkanPeran(); setStatus(); tab("kasir");
       mulaiPending(); mulaiNotifBayar(); kirimAntreNtfy(); kirimAntrePush(); daftarPush(false).then(()=>aturTombolNotif()).catch(()=>{});
+      daftarQris(false).then(()=>aturTombolNotif()).catch(()=>{}); mulaiQris();
       toast(`Halo ${sesi.nama}, selamat jualan!`);
     } else {
       sesi = null; db = null;
       if(unsub){ unsub(); unsub=null; }
-      berhentiPending(); berhentiNotifBayar();
+      berhentiPending(); berhentiNotifBayar(); berhentiQris();
       tampil = []; modePilih = false; pilih.clear();
       terapkanPeran(); setStatus(); tab("kasir");
       $("lUser").value = ""; $("lPass").value = "";
@@ -1429,6 +1457,110 @@ if(auth){
     }
   });
 } else { $("lErr").textContent="Aplikasi gagal terhubung ke server. Cek internet lalu muat ulang."; $("lErr").hidden=false; }
+
+/* ---------- QRIS masuk dari Livin' Merchant (15 Des 2026) ----------
+   HP pemilik (MacroDroid) meneruskan notif Livin' Merchant ke pengirim notif; HP kasir menerima push + popup di sini. */
+var qrisLihat = new Set(lsGet("bj_qris_lihat", [])), qrisDipakai = new Set(lsGet("bj_qris_pakai", [])), qrisLog = [], qrisCocok = null, qrisTimer = null, qrisAktif = false, qrisAwal = true;
+var QRIS_SEGAR = 10*60*1000;   // pembayaran dianggap untuk pesanan yang sedang dibuka kalau masuk ≤10 menit lalu
+async function tokenKu(){ return auth && auth.currentUser ? auth.currentUser.getIdToken() : ""; }
+async function daftarQris(minta){
+  if(!sesi || sesi.peran==="owner" || !("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return false;
+  if(Notification.permission!=="granted"){
+    if(!minta) return false;
+    let r="default"; try{ r = await Notification.requestPermission(); }catch(e){}
+    if(r!=="granted") return false;
+  }
+  const reg = await navigator.serviceWorker.ready;
+  let sub = await reg.pushManager.getSubscription();
+  if(!sub){
+    const {pub} = await (await fetch(PUSH_URL+"/vapid")).json();
+    sub = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:ub64u(pub)});
+  }
+  const r = await fetch(PUSH_URL+"/qris-daftar", {method:"POST", headers:{"Content-Type":"application/json", Authorization:"Bearer "+await tokenKu()},
+    body:JSON.stringify({sub:sub.toJSON(), nama:sesi.nama})});
+  if(!r.ok) return false;
+  lsSet("bj_qris_ok", sesi.u);
+  return true;
+}
+function qrisSimpanSet(){ lsSet("bj_qris_lihat", [...qrisLihat].slice(-80)); lsSet("bj_qris_pakai", [...qrisDipakai].slice(-80)); }
+function qrisPakai(id){ qrisDipakai.add(id); qrisSimpanSet(); }
+function qrisTeks(ev){ return `${rp(ev.nominal)}${ev.bank?" dari "+ev.bank:""}${ev.nama?" · "+ev.nama:""}`; }
+function qrisTerima(ev, dariPush){
+  if(!ev || !ev.id) return;
+  if(!qrisLog.some(e=>e.id===ev.id)){ qrisLog = [ev, ...qrisLog].slice(0,40); }
+  if(qrisLihat.has(ev.id)) { qrisLayar(); return; }
+  qrisLihat.add(ev.id); qrisSimpanSet();
+  const bayarBuka = !$("lembar").hidden && metode==="qris";
+  const cocok = bayarBuka && ev.nominal===totalNow();
+  beriNotif("qris", `✅ QRIS masuk ${qrisTeks(ev)}${cocok?" · COCOK dengan pesanan ini":""}`, dariPush);
+  qrisLayar();
+}
+function qrisLayar(){
+  const el = $("qrisCek"); if(!el) return;
+  const buka = !$("lembar").hidden && metode==="qris" && !!sesi;
+  qrisAktif = buka; jadwalQris();
+  if(!buka){ el.hidden = true; qrisCocok = null; return; }
+  const t = totalNow(), kini = Date.now();
+  const segar = qrisLog.filter(e=>kini-e.ts < QRIS_SEGAR && !qrisDipakai.has(e.id));
+  const pas = segar.find(e=>e.nominal===t);
+  el.hidden = false;
+  if(pas){ qrisCocok = pas; el.className="qris-cek ok"; el.innerHTML = `✅ <b>Pembayaran ${rp(pas.nominal)} sudah masuk</b><br>${pas.bank?"dari "+pas.bank+" · ":""}jam ${jam(pas.ts)}. Silakan tekan simpan.`; return; }
+  qrisCocok = null;
+  const lain = segar[0];
+  if(lain){ el.className="qris-cek beda"; el.innerHTML = `⚠️ Ada QRIS masuk <b>${rp(lain.nominal)}</b> jam ${jam(lain.ts)}, <b>tidak sama</b> dengan total ${rp(t)}. Cek dulu ke pembeli.`; return; }
+  el.className="qris-cek"; el.innerHTML = `<span class="titik"></span>Menunggu notif QRIS masuk ${rp(t)}…`;
+}
+async function ambilQris(){
+  if(!sesi || !auth || !auth.currentUser || navigator.onLine===false) return;
+  try{
+    const r = await fetch(PUSH_URL+"/qris-log", {headers:{Authorization:"Bearer "+await tokenKu()}, cache:"no-store"});
+    if(!r.ok) return;
+    const {log} = await r.json();
+    const kini = Date.now();
+    (log||[]).slice().reverse().forEach(ev=>{
+      if(qrisAwal && kini-ev.ts > 2*60*1000){ qrisLihat.add(ev.id); if(!qrisLog.some(e=>e.id===ev.id)) qrisLog.push(ev); return; }
+      qrisTerima(ev, false);
+    });
+    qrisLog.sort((a,b)=>b.ts-a.ts);
+    if(qrisAwal){ qrisAwal=false; qrisSimpanSet(); }
+    qrisLayar();
+  }catch(e){}
+}
+function jadwalQris(){
+  clearTimeout(qrisTimer);
+  if(!sesi || document.hidden) return;
+  qrisTimer = setTimeout(()=>{ ambilQris().finally(jadwalQris); }, qrisAktif ? 4000 : 20000);
+}
+function mulaiQris(){ qrisAwal = true; ambilQris().finally(jadwalQris); }
+function berhentiQris(){ clearTimeout(qrisTimer); qrisLog = []; qrisCocok = null; }
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden && sesi){ ambilQris().finally(jadwalQris); } else clearTimeout(qrisTimer); });
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.addEventListener("message", e=>{ const d=e.data||{}; if(d.jenis==="qris" && d.qris && sesi) qrisTerima(d.qris, true); });
+}
+// Pemilik: alamat untuk MacroDroid + kirim notif uji.
+async function ambilAlamatQris(){
+  const r = await fetch(PUSH_URL+"/qris-kunci", {headers:{Authorization:"Bearer "+await tokenKu()}, cache:"no-store"});
+  if(!r.ok) throw new Error("ditolak");
+  return r.json();
+}
+$("qTampil").onclick = async ()=>{
+  $("qInfo").textContent = "Mengambil alamat…";
+  try{
+    const j = await ambilAlamatQris();
+    $("qUrl").value = j.url; $("qBox").hidden = false;
+    $("qInfo").textContent = j.terdaftar && j.terdaftar.length ? "HP kasir yang menerima notif QRIS: " + j.terdaftar.map(x=>x.nama).join(", ") : "Belum ada HP kasir yang mengaktifkan notif QRIS (tombol 🔔 Aktifkan notif QRIS di HP kasir).";
+  }catch(e){ $("qInfo").textContent = "Gagal mengambil alamat. Cek internet lalu coba lagi."; }
+};
+$("qSalin").onclick = async ()=>{ try{ await navigator.clipboard.writeText($("qUrl").value); toast("Alamat disalin"); }catch(e){ $("qUrl").select(); toast("Tekan lama lalu salin", true); } };
+$("qUji").onclick = async ()=>{
+  $("qInfo").textContent = "Mengirim notif uji…";
+  try{
+    const j = await ambilAlamatQris();
+    const r = await fetch(j.url, {method:"POST", headers:{"Content-Type":"text/plain"}, body:"Pembayaran via QRIS Statis Diterima. Kamu telah menerima pembayaran Rp 1 dari UJI COBA atas nama TES APLIKASI."});
+    const h = await r.json();
+    $("qInfo").textContent = h.ok ? `Notif uji Rp1 terkirim ke ${h.penerima||0} HP kasir.` : "Notif uji gagal: " + (h.info||h.error||"");
+  }catch(e){ $("qInfo").textContent = "Notif uji gagal. Cek internet lalu coba lagi."; }
+};
 
 if("serviceWorker" in navigator){ window.addEventListener("load", ()=>navigator.serviceWorker.register("sw.js").catch(()=>{})); }
 </script>
