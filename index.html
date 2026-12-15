@@ -231,6 +231,67 @@ input[type=date],input[type=month],select{font:inherit;padding:8px 10px;border-r
 @media (prefers-reduced-motion:reduce){.lunas .cekbulat{animation:none}}
 #lMasuk{margin-top:8px}
 .login[hidden]{display:none!important}
+
+/* === Tampilan ringkas (15 Des 2026): ukuran pas layar HP, semua menu terlihat tanpa scroll === */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{font-size:14px}
+header{padding:8px 12px 0}
+.brand{font-size:19px}
+.brand small{font-size:11px;margin-top:2px}
+.harga-toggle button{padding:5px 11px;font-size:12px}
+.tabs{margin-top:6px}
+.tabs button{padding:7px 0 8px;font-size:14px}
+main{padding:10px 12px 112px}
+.status{font-size:11px;margin:0 0 8px}
+.menu{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.item{border-radius:14px;padding:9px 8px 8px;gap:7px;position:relative}
+.item .nama{font-size:16px}
+.item .sub{font-size:10.5px;margin-top:1px}
+.stepper{gap:2px}
+.stepper button{width:34px;height:34px;border-radius:10px;font-size:20px}
+.qty{font-size:20px;min-width:1.6ch}
+.bar{padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px))}
+.bar-in{flex-direction:row;align-items:center;gap:10px}
+.ringkas{flex:1;min-width:0;align-items:center;gap:8px}
+.ringkas .total{font-size:22px;line-height:1.05}
+.ringkas .porsi{font-size:11px}
+#btnReset{padding:7px 9px;font-size:12px;border-radius:10px;flex-shrink:0}
+#btnBayar{width:auto;flex:0 0 40%;padding:13px 10px}
+.btn-utama{border-radius:12px;padding:12px;font-size:15px}
+.btn-dua{border-radius:12px;padding:10px}
+.lembar-in{padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px));gap:10px;border-radius:18px 18px 0 0}
+.lembar h2{font-size:20px}
+.rincian{font-size:13px;gap:4px}
+.rincian .tot{font-size:15px}
+.seg button{padding:10px}
+.uang{font-size:22px;padding:8px 10px}
+.cepat{gap:6px}
+.cepat button{padding:6px 10px;font-size:12px}
+.kembali{padding:9px 12px}
+.kembali b{font-size:22px}
+.plg input{font-size:14px;padding:8px 10px}
+.qris{gap:8px}
+.qris-img{padding:8px;width:min(100%,210px)}
+.qris-nmid{font-size:11px;color:var(--pudar);text-align:center;margin-top:-4px}
+.qris-tot{padding:9px 12px}
+.qris-tot b{font-size:22px}
+.qris-cat{font-size:12px}
+.rekap-head{margin-bottom:8px}
+.rekap-head h2{font-size:19px}
+.angka{gap:8px;margin-bottom:10px}
+.angka div{padding:9px 10px;border-radius:12px}
+.angka span{font-size:11px}
+.angka b{font-size:19px}
+.angka .besar b{font-size:26px}
+.kartu{padding:11px 12px;margin-bottom:10px;border-radius:12px}
+.trx{padding:8px 0}
+.filter button{padding:8px 4px;font-size:12px}
+.pending{padding:9px 12px;margin-bottom:8px}
+.pd{padding:7px 0}
+.btn-lunas{padding:7px 10px;font-size:13px}
+.lunas b{font-size:40px}
+.lunas .lrp{font-size:28px}
+@media (max-width:340px){.menu{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -418,7 +479,8 @@ input[type=date],input[type=month],select{font:inherit;padding:8px 10px;border-r
       <div class="kembali" id="kembaliBox"><span>Kembalian</span><b class="num" id="kembali">Rp0</b></div>
     </div>
     <div id="blokQris" class="qris" hidden>
-      <button class="qris-img" id="qrisImg" aria-label="Perbesar QRIS"><img src="data:image/png;base64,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" alt="QRIS Dimsum Bang Jack, NMID ID1026619553302"></button>
+      <button class="qris-img" id="qrisImg" aria-label="Perbesar QRIS"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAcgAAAHIAQAAAADi2kdHAAAD/klEQVR42u1c24qcYQhLSt//ldMLo59Db8pCwYHsLrPDP+ON4ilGKfzw5xciGclI/l/J3wDrnQBQhAAKhChC3I/rxd+Obi9KUqD6je1VFh0zwpasf/Pt6PasJEk7HcuQ9Uy2LymQduH5dnR7NN4uZ7XFQEAsC4vlqSLg8Bvdfok9hfJJW68sCIgOvWPv6Pa0PdWptD1RnSlZxsQ2paLbu5KQxkz/9tti0e3R+vaz1nWi7Dp3lbzbOaPbw/2n0K0mtS288if6I05JFN0elRQhSHCzInRl261LW9eGB8Ho9q6ku02HUhHga0i3WUUuF41ur/onQEjsrGnkQAUoNMZQuVSvJ41ur0qW8Tqs0nUsjQ3RbxsPFEgxuj2M3zaW565z95uUwXmXthVsqej2sqQEFkw7jglDtqsgIsgqhuKfl/Eh7sbyYbh6fxvv64lMdHsX7+uA+hzUWJ/cbgqNAdL9THR7tr7V4ETTtIiARHHgIjsoJ5NGt7iK32qBuIBqxjIPpI//Fgh+ezbeavNJsApequGij1BcI5fo9q5kl7RV6WpoCA+D5/uaY3B0e1Wy8VtjfSvu9mylfLSR3YrG0e3ReNuV0KtdTTGZVw1rzFFYibc4jMeTVcx66lldyqNxis9TjfLGPy9LqsCfCbRuNjHMMIJyfVSTmOBDp/lgBcpW9cquaBd7uhpPdRkc/Pb4vKzDqaCKvs6h/lBSD9CqwI1/fgN+S9F9Jifw9njUUG4/jz1xet+Be4MFbbvF0OSetIjZXzndfxbix9pxGPAPw9A0IczQoFLfXs+f/Nh1aLyoIT9OvdSQQuLtZb4mF/eWel1LTcgKPnj7K8q87Hr/qWYlqJqWeSm6kPlDmGEoo1vcnZf1BMyorXpkVrCuNN/rlApl3+HwvsPsIGGWszcxbFGsDTdknn1aUhQe9jNzUFLkuKc/eJO16PZovNWLrh8khWbH7/blUaoTbw/vlz3GraGgQREeaV4vOiP3MI7zqXu7nu+l+XwfyNEjVke3p/F4dQoVHzREihWNi0Vd0JByD+P4/aFBiLi2HtxyogdqHLQh92qO589eSmlzrrNDnUEH6Jt97ej2rn8SdDQdOG8tQTTHpD9I/jyePylVVpR6Nla7n+4/h8Qpg/HB+07jCQbkH4vIjsh3EmxOEvX5muj2+n0T7sG13gWMdSmjF8yi2y+4P1RwUMFFerPsh8S/C0TBh07vr6zoukCEJm76dOpOoeH3nZ6XAX8jtQ+Hl2bHYeO70e1xSYqefr5ls306YYibmZd9xX1NNenLzITmTs/jQRty3wTn+Sa7wFVTq3t9F+8Uhil+0e1xPvXguHPxdp5Sjxqv6Uqj2+v3NaOhSEbyluQfIpTBH9oAGNcAAAAASUVORK5CYII=" alt="QRIS Mandiri Dimsum Bang Jack, NMID ID1026640269068"></button>
+      <div class="qris-nmid">QRIS Mandiri · Dimsum Bang Jack · NMID ID1026640269068</div>
       <div class="qris-tot"><span>Nominal yang harus dibayar</span><b class="num" id="qrisTotal">Rp0</b></div>
       <p class="qris-cat">Minta pembeli scan, ketik nominal di atas, lalu <b>cek bukti bayar berhasil</b> sebelum tekan simpan.</p>
     </div>
