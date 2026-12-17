@@ -463,6 +463,15 @@ main{padding:10px 12px 112px}
       </div>
       <p class="pasang" id="qInfo" style="margin:8px 0 0"></p>
     </div>
+    <div class="kartu" id="kartuNotifOwner" hidden>
+      <h3>Notif transaksi ke HP pemilik</h3>
+      <p class="pasang" style="margin:0 0 8px">Notif muncul di HP ini setiap pegawai menyimpan penjualan (tunai/QRIS) atau membatalkan pesanan. Input pemilik sendiri tidak dikirim.</p>
+      <div class="seg">
+        <button id="nUji">Kirim notif uji</button>
+        <button id="nUlang">Daftar ulang HP ini</button>
+      </div>
+      <p class="pasang" id="nInfo" style="margin:8px 0 0"></p>
+    </div>
     <div class="kartu pasang">
       <h3>Pasang di HP</h3>
       Android: buka aplikasi ini di <b>Chrome</b>, ketuk <b>⋮</b>, lalu pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>. iPhone: buka di <b>Safari</b>, ketuk <b>Bagikan</b>, lalu <b>Tambahkan ke Layar Utama</b>.
@@ -1392,7 +1401,7 @@ try{
 function terapkanPeran(){
   const owner = !!(sesi && sesi.peran==="owner");
   bolehHapus = owner;
-  $("kartuExport").hidden = !owner; $("tDash").hidden = !owner; $("kartuQris").hidden = !owner;
+  $("kartuExport").hidden = !owner; $("tDash").hidden = !owner; $("kartuQris").hidden = !owner; $("kartuNotifOwner").hidden = !owner;
   if(PERAN_OWNER!==owner){ tampil=[]; if(unsub){ unsub(); unsub=null; } }
   PERAN_OWNER = owner;
   if(!owner){ rMode="hari"; document.querySelectorAll("#rFilter button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.rp==="hari")); $("tgl").value=hariKasir(Date.now()); $("rBln").hidden=true; $("rThn").hidden=true; $("rRentang").hidden=true; $("tgl").hidden=false; }
@@ -1560,6 +1569,38 @@ $("qUji").onclick = async ()=>{
     const h = await r.json();
     $("qInfo").textContent = h.ok ? `Notif uji Rp1 terkirim ke ${h.penerima||0} HP kasir.` : "Notif uji gagal: " + (h.info||h.error||"");
   }catch(e){ $("qInfo").textContent = "Notif uji gagal. Cek internet lalu coba lagi."; }
+};
+
+/* ---------- Notif transaksi ke HP pemilik: uji & daftar ulang (17 Des 2026) ---------- */
+function artiStatus(h){ return (h||[]).map(s=> s===201||s===200 ? "terkirim" : s===404||s===410 ? "HP lama (kedaluwarsa)" : "gagal ("+s+")"); }
+$("nUji").onclick = async ()=>{
+  $("nInfo").textContent = "Mengirim notif uji…";
+  try{
+    const r = await fetch(PUSH_URL+"/kirim", {method:"POST", headers:{"Content-Type":"application/json", Authorization:"Bearer "+await tokenKu()},
+      body:JSON.stringify({judul:"🔔 Tes notif Dimsum Bang Jack", pesan:"Kalau ini muncul, notif transaksi ke HP pemilik sudah jalan ("+jam(Date.now())+")."})});
+    const h = await r.json();
+    if(!r.ok){ $("nInfo").textContent = "Notif uji ditolak: " + (h.error||r.status); return; }
+    const a = artiStatus(h.hasil), ok = a.filter(x=>x==="terkirim").length;
+    $("nInfo").textContent = h.penerima ? `Dikirim ke ${h.penerima} HP terdaftar: ${a.join(", ")}. ` + (ok ? "Tunggu beberapa detik; kalau tidak muncul di HP ini, ketuk \"Daftar ulang HP ini\"." : "Tidak ada yang berhasil — ketuk \"Daftar ulang HP ini\".") : "Belum ada HP pemilik yang terdaftar — ketuk \"Daftar ulang HP ini\".";
+  }catch(e){ $("nInfo").textContent = "Notif uji gagal. Cek internet lalu coba lagi."; }
+};
+$("nUlang").onclick = async ()=>{
+  $("nInfo").textContent = "Mendaftarkan ulang HP ini…";
+  try{
+    if("serviceWorker" in navigator){
+      const reg = await navigator.serviceWorker.ready;
+      const lama = await reg.pushManager.getSubscription();
+      if(lama){
+        const id = "hp-"+(await sha1hex(lama.toJSON().endpoint)).slice(0,20);
+        try{ await db.collection("push").doc(id).delete(); }catch(e){}
+        try{ await lama.unsubscribe(); }catch(e){}
+      }
+    }
+    lsSet("bj_push_ok", "");
+    const ok = await daftarPush(true);
+    aturTombolNotif();
+    $("nInfo").textContent = ok ? "HP ini sudah terdaftar ulang. Sekarang ketuk \"Kirim notif uji\"." : (("Notification" in window) && Notification.permission==="denied" ? "Notifikasi untuk aplikasi ini diblokir di Setelan HP. Buka Setelan → Aplikasi → Dimsum Bang Jack → Notifikasi → izinkan, lalu coba lagi." : "Gagal mendaftar. Izinkan notifikasi lalu coba lagi.");
+  }catch(e){ $("nInfo").textContent = "Gagal mendaftar ulang: " + (e && e.message || e); }
 };
 
 if("serviceWorker" in navigator){ window.addEventListener("load", ()=>navigator.serviceWorker.register("sw.js").catch(()=>{})); }
