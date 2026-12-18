@@ -1,0 +1,77 @@
+# Merakit aplikasi Android Dimsum Bang Jack (versi notif asli / Firebase Cloud Messaging).
+# Kode aplikasi ada di android/bangjack-android.zip. Kunci tanda tangan diambil dari GitHub Secrets
+# (KS_B64, KS_PASS, KEY_PASS) yang diisi sendiri oleh pemilik. Tanpa kunci, APK hanya dirakit untuk cek (tidak dirilis).
+name: Rakit aplikasi Android
+
+on:
+  push:
+    branches: [main]
+    paths: ["android/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  rakit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Buka kode aplikasi
+        run: |
+          rm -rf src-android && mkdir src-android
+          cd src-android && unzip -q ../android/bangjack-android.zip
+          pip install --quiet pillow
+          python3 buat_ikon.py ..
+          find . -type f | sort
+
+      - name: Siapkan kunci tanda tangan
+        env:
+          KS_B64: ${{ secrets.KS_B64 }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/kunci.keystore"
+            echo "KS_FILE=$RUNNER_TEMP/kunci.keystore" >> "$GITHUB_ENV"
+            echo "Kunci tanda tangan ditemukan."
+          else
+            echo "Belum ada kunci di GitHub Secrets: APK hanya dirakit untuk cek."
+          fi
+
+      - name: Rakit APK
+        working-directory: src-android
+        env:
+          KS_PASS: ${{ secrets.KS_PASS }}
+          KEY_PASS: ${{ secrets.KEY_PASS }}
+          KEY_ALIAS: my-key-alias
+        run: |
+          export VERSION_CODE=$((100 + GITHUB_RUN_NUMBER)) VERSION_NAME="2.0.$GITHUB_RUN_NUMBER"
+          gradle --no-daemon --stacktrace assembleRelease
+
+      - name: Terbitkan APK (rilis GitHub)
+        if: env.KS_FILE != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp src-android/app/build/outputs/apk/release/app-release.apk DimsumBangJack.apk
+          gh release create "apk-${{ github.run_number }}" DimsumBangJack.apk \
+            --title "Aplikasi Dimsum Bang Jack 2.0.${{ github.run_number }}" \
+            --notes "APK Dimsum Bang Jack dengan notifikasi langsung (Firebase Cloud Messaging). Unduh DimsumBangJack.apk lalu pasang." \
+            --latest
+
+      - name: Simpan hasil rakit (cek)
+        if: env.KS_FILE == ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-cek
+          path: src-android/app/build/outputs/apk/release/*.apk
+          retention-days: 3
