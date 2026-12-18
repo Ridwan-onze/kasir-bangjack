@@ -765,7 +765,38 @@ const PUSH_URL = "https://bangjack-notif.ridwanpatty11.workers.dev", LS_PUSH = "
 let pushSibuk = false;
 const ub64u = s => { s=s.replace(/-/g,"+").replace(/_/g,"/"); while(s.length%4) s+="="; return Uint8Array.from(atob(s),c=>c.charCodeAt(0)); };
 async function sha1hex(s){ const b=await crypto.subtle.digest("SHA-1",new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""); }
-async function daftarPush(minta){
+/* ---------- aplikasi Android: notif asli lewat Firebase Cloud Messaging (18 Des 2026) ---------- */
+const NATIVE = window.BangJackNative || null;
+function izinNotifOk(){
+  if(NATIVE){ try{ return !!NATIVE.izinNotif(); }catch(e){ return false; } }
+  return ("Notification" in window) && Notification.permission==="granted";
+}
+function tokenNative(minta, ulang){
+  return new Promise(res=>{
+    let selesai = false;
+    const akhir = t=>{ if(selesai) return; selesai = true; window.bangjackToken = null; window.bangjackIzin = null; res(t||""); };
+    const ambil = ()=>{
+      window.bangjackToken = akhir;
+      try{ NATIVE.ambilToken(!!ulang); }catch(e){ akhir(""); }
+      setTimeout(()=>{ let t=""; try{ t = ulang ? "" : NATIVE.tokenTersimpan(); }catch(e){} akhir(t); }, 20000);
+    };
+    if(izinNotifOk()) return ambil();
+    if(!minta) return akhir("");
+    window.bangjackIzin = ok=>{ ok ? ambil() : akhir(""); };
+    try{ NATIVE.mintaIzin(); }catch(e){ akhir(""); }
+  });
+}
+async function daftarPush(minta, ulang){
+  if(NATIVE){
+    if(!sesi || sesi.peran!=="owner") return false;
+    const tok = await tokenNative(minta, ulang);
+    if(!tok) return false;
+    const id = "fcm-"+(await sha1hex(tok)).slice(0,20);
+    let versi = ""; try{ versi = NATIVE.versi(); }catch(e){}
+    await db.collection("push").doc(id).set({fcm:tok, uid:auth.currentUser.uid, nama:sesi.nama, ts:Date.now(), perangkat:("Aplikasi Android "+versi).trim()});
+    lsSet("bj_push_ok", id);
+    return true;
+  }
   if(!sesi || sesi.peran!=="owner" || !("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return false;
   if(Notification.permission!=="granted"){
     if(!minta) return false;
@@ -953,18 +984,18 @@ function beriNotif(jenis, teks, tanpaSistem){
 }
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden && sesi) aturTombolNotif(); });
 function aturTombolNotif(){
-  const owner = !!(sesi && sesi.peran==="owner"), ada = "Notification" in window;
+  const owner = !!(sesi && sesi.peran==="owner"), ada = !!NATIVE || "Notification" in window;
   const sudah = owner ? !!lsGet("bj_push_ok", "") : (sesi && lsGet("bj_qris_ok", "")===sesi.u);
-  $("btnNotif").hidden = !sesi || !ada || (Notification.permission==="granted" && sudah);
-  if(ada) $("btnNotif").textContent = Notification.permission==="denied" ? "🔕 Notif diblokir" : owner ? "🔔 Aktifkan notif" : "🔔 Aktifkan notif QRIS";
+  $("btnNotif").hidden = !sesi || !ada || (izinNotifOk() && sudah);
+  if(ada) $("btnNotif").textContent = (!NATIVE && Notification.permission==="denied") ? "🔕 Notif diblokir" : owner ? "🔔 Aktifkan notif" : "🔔 Aktifkan notif QRIS";
 }
 $("btnNotif").onclick = async ()=>{
   bunyi([1]);  // membuka izin suara di browser
-  if(!("Notification" in window)) return;
-  if(Notification.permission==="denied"){ toast("Notifikasi masih diblokir. Tutup paksa aplikasi lalu buka lagi. Kalau tetap, izinkan di Chrome > Setelan > Setelan situs > Notifikasi.",true); return; }
+  if(!NATIVE && !("Notification" in window)) return;
+  if(!NATIVE && Notification.permission==="denied"){ toast("Notifikasi masih diblokir. Tutup paksa aplikasi lalu buka lagi. Kalau tetap, izinkan di Chrome > Setelan > Setelan situs > Notifikasi.",true); return; }
   let ok=false; try{ ok = sesi && sesi.peran==="owner" ? await daftarPush(true) : await daftarQris(true); }catch(e){}
   aturTombolNotif();
-  toast(ok ? "Notifikasi HP aktif" : (Notification.permission==="granted" ? "Gagal mendaftarkan HP. Cek internet lalu coba lagi." : "Notifikasi belum diizinkan"), !ok);
+  toast(ok ? "Notifikasi HP aktif" : (izinNotifOk() ? "Gagal mendaftarkan HP. Cek internet lalu coba lagi." : "Notifikasi belum diizinkan"), !ok);
 };
 
 /* ---------- rekap ---------- */
@@ -1309,6 +1340,12 @@ function olah(rows){
 }
 async function simpanFile(filename,data,infoId="xInfo"){
   try{
+    if(NATIVE){
+      const b = data instanceof Blob ? data : new Blob([data]);
+      const b64 = await new Promise((ok,ng)=>{ const fr = new FileReader(); fr.onload = ()=>ok(String(fr.result).split(",")[1]||""); fr.onerror = ng; fr.readAsDataURL(b); });
+      $(infoId).textContent = NATIVE.simpanFile(filename, b.type||"application/octet-stream", b64);
+      return;
+    }
     const blob = data instanceof Blob ? data : new Blob([data]);
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a"); a.href=url; a.download=filename;
@@ -1473,6 +1510,16 @@ var qrisLihat = new Set(lsGet("bj_qris_lihat", [])), qrisDipakai = new Set(lsGet
 var QRIS_SEGAR = 10*60*1000;   // pembayaran dianggap untuk pesanan yang sedang dibuka kalau masuk ≤10 menit lalu
 async function tokenKu(){ return auth && auth.currentUser ? auth.currentUser.getIdToken() : ""; }
 async function daftarQris(minta){
+  if(NATIVE){
+    if(!sesi || sesi.peran==="owner") return false;
+    const tok = await tokenNative(minta);
+    if(!tok) return false;
+    const r = await fetch(PUSH_URL+"/qris-daftar", {method:"POST", headers:{"Content-Type":"application/json", Authorization:"Bearer "+await tokenKu()},
+      body:JSON.stringify({fcm:tok, nama:sesi.nama})});
+    if(!r.ok) return false;
+    lsSet("bj_qris_ok", sesi.u);
+    return true;
+  }
   if(!sesi || sesi.peran==="owner" || !("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return false;
   if(Notification.permission!=="granted"){
     if(!minta) return false;
@@ -1546,6 +1593,9 @@ document.addEventListener("visibilitychange",()=>{ if(!document.hidden && sesi){
 if("serviceWorker" in navigator){
   navigator.serviceWorker.addEventListener("message", e=>{ const d=e.data||{}; if(d.jenis==="qris" && d.qris && sesi) qrisTerima(d.qris, true); });
 }
+// Aplikasi Android: QRIS masuk diteruskan langsung oleh aplikasi; token baru didaftarkan ulang otomatis.
+window.bangjackQris = ev=>{ if(sesi && ev) qrisTerima(ev, true); };
+window.bangjackTokenBaru = ()=>{ if(!sesi) return; (sesi.peran==="owner" ? daftarPush(false) : daftarQris(false)).then(()=>aturTombolNotif()).catch(()=>{}); };
 // Pemilik: alamat untuk MacroDroid + kirim notif uji.
 async function ambilAlamatQris(){
   const r = await fetch(PUSH_URL+"/qris-kunci", {headers:{Authorization:"Bearer "+await tokenKu()}, cache:"no-store"});
@@ -1587,6 +1637,15 @@ $("nUji").onclick = async ()=>{
 $("nUlang").onclick = async ()=>{
   $("nInfo").textContent = "Mendaftarkan ulang HP ini…";
   try{
+    if(NATIVE){
+      const lama = lsGet("bj_push_ok", "");
+      if(lama){ try{ await db.collection("push").doc(lama).delete(); }catch(e){} }
+      lsSet("bj_push_ok", "");
+      const ok = await daftarPush(true, true);
+      aturTombolNotif();
+      $("nInfo").textContent = ok ? "HP ini sudah terdaftar ulang. Sekarang ketuk \"Kirim notif uji\"." : "Gagal mendaftar. Izinkan notifikasi untuk aplikasi Dimsum Bang Jack di Setelan HP, lalu coba lagi.";
+      return;
+    }
     if("serviceWorker" in navigator){
       const reg = await navigator.serviceWorker.ready;
       const lama = await reg.pushManager.getSubscription();
