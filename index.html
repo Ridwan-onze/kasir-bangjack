@@ -273,6 +273,9 @@ main{padding:10px 12px 112px}
 .qris{gap:8px}
 .qris-img{padding:8px;width:min(100%,210px)}
 .qris-nmid{font-size:11px;color:var(--pudar);text-align:center;margin-top:-4px}
+.qris-img img{image-rendering:pixelated}
+.qris-mode{font-size:12px;font-weight:700;color:#0a7a3d;text-align:center;margin-top:-2px}
+.qris-mode.statis{color:#a15c00}
 .qris-tot{padding:9px 12px}
 .qris-tot b{font-size:22px}
 .qris-cat{font-size:12px}
@@ -513,8 +516,9 @@ main{padding:10px 12px 112px}
       <button class="qris-img" id="qrisImg" aria-label="Perbesar QRIS"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAcgAAAHIAQAAAADi2kdHAAAD/klEQVR42u1c24qcYQhLSt//ldMLo59Db8pCwYHsLrPDP+ON4ilGKfzw5xciGclI/l/J3wDrnQBQhAAKhChC3I/rxd+Obi9KUqD6je1VFh0zwpasf/Pt6PasJEk7HcuQ9Uy2LymQduH5dnR7NN4uZ7XFQEAsC4vlqSLg8Bvdfok9hfJJW68sCIgOvWPv6Pa0PdWptD1RnSlZxsQ2paLbu5KQxkz/9tti0e3R+vaz1nWi7Dp3lbzbOaPbw/2n0K0mtS288if6I05JFN0elRQhSHCzInRl261LW9eGB8Ho9q6ku02HUhHga0i3WUUuF41ur/onQEjsrGnkQAUoNMZQuVSvJ41ur0qW8Tqs0nUsjQ3RbxsPFEgxuj2M3zaW565z95uUwXmXthVsqej2sqQEFkw7jglDtqsgIsgqhuKfl/Eh7sbyYbh6fxvv64lMdHsX7+uA+hzUWJ/cbgqNAdL9THR7tr7V4ETTtIiARHHgIjsoJ5NGt7iK32qBuIBqxjIPpI//Fgh+ezbeavNJsApequGij1BcI5fo9q5kl7RV6WpoCA+D5/uaY3B0e1Wy8VtjfSvu9mylfLSR3YrG0e3ReNuV0KtdTTGZVw1rzFFYibc4jMeTVcx66lldyqNxis9TjfLGPy9LqsCfCbRuNjHMMIJyfVSTmOBDp/lgBcpW9cquaBd7uhpPdRkc/Pb4vKzDqaCKvs6h/lBSD9CqwI1/fgN+S9F9Jifw9njUUG4/jz1xet+Be4MFbbvF0OSetIjZXzndfxbix9pxGPAPw9A0IczQoFLfXs+f/Nh1aLyoIT9OvdSQQuLtZb4mF/eWel1LTcgKPnj7K8q87Hr/qWYlqJqWeSm6kPlDmGEoo1vcnZf1BMyorXpkVrCuNN/rlApl3+HwvsPsIGGWszcxbFGsDTdknn1aUhQe9jNzUFLkuKc/eJO16PZovNWLrh8khWbH7/blUaoTbw/vlz3GraGgQREeaV4vOiP3MI7zqXu7nu+l+XwfyNEjVke3p/F4dQoVHzREihWNi0Vd0JByD+P4/aFBiLi2HtxyogdqHLQh92qO589eSmlzrrNDnUEH6Jt97ej2rn8SdDQdOG8tQTTHpD9I/jyePylVVpR6Nla7n+4/h8Qpg/HB+07jCQbkH4vIjsh3EmxOEvX5muj2+n0T7sG13gWMdSmjF8yi2y+4P1RwUMFFerPsh8S/C0TBh07vr6zoukCEJm76dOpOoeH3nZ6XAX8jtQ+Hl2bHYeO70e1xSYqefr5ls306YYibmZd9xX1NNenLzITmTs/jQRty3wTn+Sa7wFVTq3t9F+8Uhil+0e1xPvXguHPxdp5Sjxqv6Uqj2+v3NaOhSEbyluQfIpTBH9oAGNcAAAAASUVORK5CYII=" alt="QRIS Mandiri Dimsum Bang Jack, NMID ID1026640269068"></button>
       <div class="qris-nmid">QRIS Mandiri · Dimsum Bang Jack · NMID ID1026640269068</div>
       <div class="qris-tot"><span>Nominal yang harus dibayar</span><b class="num" id="qrisTotal">Rp0</b></div>
+      <div class="qris-mode" id="qrisMode"></div>
       <div class="qris-cek" id="qrisCek" hidden></div>
-      <p class="qris-cat">Minta pembeli scan, ketik nominal di atas, lalu <b>cek bukti bayar berhasil</b> sebelum tekan simpan.</p>
+      <p class="qris-cat">Minta pembeli scan QRIS ini (nominal sudah terisi otomatis), lalu <b>tunggu notif QRIS masuk / cek bukti bayar</b> sebelum tekan simpan.</p>
     </div>
     <button class="btn-nanti" id="btnNanti" hidden>Bayar nanti (catat dulu sebagai belum bayar)</button>
     <div class="aksi">
@@ -566,6 +570,7 @@ main{padding:10px 12px 112px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 const VARIAN = [
   {id:"daging",nama:"Daging"},{id:"kepiting",nama:"Kepiting"},{id:"telur",nama:"Telur"},
@@ -658,6 +663,47 @@ function setMode(m){
 $("hPromo").onclick=()=>setMode("promo");
 $("hNormal").onclick=()=>setMode("normal");
 
+/* ---------- QRIS dinamis: nominal otomatis di kode QR (18 Des 2026) ---------- */
+// Payload QRIS statis Mandiri (NMID ID1026640269068). Untuk tiap pembayaran dibuat versi dinamis:
+// tag 01 = "12" (dinamis) + tag 54 = nominal, lalu CRC dihitung ulang. Uang tetap masuk ke merchant yang sama.
+const QRIS_STATIS = "00020101021126690021ID.CO.BANKMANDIRI.WWW01189360000802312740250211723127402520303UMI51440014ID.CO.QRIS.WWW0215ID10266402690680303UMI5204581253033605802ID5916Dimsum Bang Jack6015Jakarta Selatan61051216062070703A0163044A09";
+function crcQris(s){
+  let c = 0xFFFF;
+  for(let i=0;i<s.length;i++){ c ^= s.charCodeAt(i) << 8; for(let j=0;j<8;j++) c = (c & 0x8000) ? ((c << 1) ^ 0x1021) & 0xFFFF : (c << 1) & 0xFFFF; }
+  return c.toString(16).toUpperCase().padStart(4, "0");
+}
+function qrisNominal(n){
+  const s = QRIS_STATIS; let i = 0, out = "";
+  const tag = (t, v)=> t + String(v.length).padStart(2, "0") + v;
+  while(i < s.length){
+    const t = s.substr(i, 2), l = parseInt(s.substr(i+2, 2), 10), v = s.substr(i+4, l); i += 4 + l;
+    if(t === "63" || t === "54") continue;
+    out += tag(t, t === "01" ? "12" : v);
+    if(t === "53") out += tag("54", String(Math.round(n)));
+  }
+  out += "6304";
+  return out + crcQris(out);
+}
+let qrisSrcStatis = null;
+function tampilQrisDinamis(){
+  const img = $("qrisImg").querySelector("img"), info = $("qrisMode");
+  if(!img) return;
+  if(!qrisSrcStatis) qrisSrcStatis = img.src;
+  const t = totalNow();
+  try{
+    if(!t || t < 1 || typeof qrcode !== "function") throw new Error("statis");
+    const q = qrcode(0, "M"); q.addData(qrisNominal(t)); q.make();
+    img.src = q.createDataURL(8, 16);
+    img.dataset.nominal = t;
+    info.textContent = "✓ Nominal " + rp(t) + " sudah ada di QRIS, pembeli cukup scan & bayar";
+    info.classList.remove("statis");
+  }catch(e){
+    img.src = qrisSrcStatis; delete img.dataset.nominal;
+    info.textContent = "QRIS statis: pembeli ketik nominal sendiri";
+    info.classList.add("statis");
+  }
+}
+
 /* ---------- bayar ---------- */
 let bayarCtx = null;   // pesanan yang sedang dibayar: dari keranjang, atau pesanan "belum bayar" yang dilunasi
 function totalNow(){return bayarCtx ? bayarCtx.total : porsiKeranjang()*HARGA[mode];}
@@ -686,6 +732,7 @@ function setMetode(m){
   $("blokTunai").style.display = m==="tunai"?"flex":"none";
   $("blokQris").hidden = m!=="qris";
   $("qrisTotal").textContent = rp(totalNow());
+  if(m==="qris") tampilQrisDinamis();
   $("btnSimpan").textContent = m==="qris" ? "Sudah dibayar, simpan" : "Simpan transaksi";
   hitungKembali();
   qrisLayar();
