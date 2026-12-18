@@ -37,7 +37,7 @@ jobs:
 
       - name: Siapkan kunci tanda tangan
         env:
-          KS_B64: ${{ secrets.KS_B64 }}
+          KS_B64: ${{ secrets.KS_B64 || secrets.KS_864 }}
         run: |
           if [ -n "$KS_B64" ]; then
             echo "$KS_B64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/kunci.keystore"
