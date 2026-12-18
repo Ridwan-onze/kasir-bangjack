@@ -307,6 +307,112 @@ main{padding:10px 12px 112px}
 @keyframes kedip{50%{opacity:.25}}
 .notif.qris{background:#0f7a3d;font-size:15px}
 .qkunci{width:100%;font:600 12px ui-monospace,monospace;padding:8px;border-radius:10px;border:1.5px solid var(--garis);background:var(--krem);color:var(--tinta)}
+
+/* === Desain baru (18 Des 2026): header kartu, menu baris, tab di bawah, kartu omzet === */
+:root{--nav-h:58px;--bayang:0 2px 10px rgba(80,30,10,.07)}
+body{background:var(--krem)}
+header{background:linear-gradient(165deg,#DA2A1E 0%,#B9160E 100%);padding:12px 14px 12px;border-radius:0 0 22px 22px;box-shadow:0 6px 18px rgba(160,20,10,.25)}
+.top{align-items:flex-start}
+.brand{font-size:22px;line-height:1.05}
+.brand small{font-size:12px;opacity:.9;margin-top:4px}
+.top-kanan{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0}
+.pill-st{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:4px 10px;font-size:11px;font-weight:700;white-space:nowrap}
+.pill-st .dot{width:7px;height:7px;background:#ffd2cc}
+.pill-st .dot.on{background:#5BE08F}
+.pill-st.off{background:rgba(0,0,0,.18)}
+.b-pemilik{background:var(--kuning);color:#3a2600;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:800;letter-spacing:.6px}
+#btnKeluar.kunci{background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.28);padding:5px 14px;font-size:12px;margin:0}
+.btn-notif{display:inline-block;margin:8px 0 0;padding:5px 12px!important;font-size:12px;background:rgba(0,0,0,.18)!important}
+.harga-kartu{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;background:rgba(0,0,0,.16);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:9px 10px 9px 12px}
+.hk-teks b{display:block;font-size:13px}
+.hk-teks small{font-size:11px;opacity:.85}
+.harga-toggle{background:rgba(0,0,0,.22);padding:3px}
+.harga-toggle button{padding:7px 14px;font-size:13px}
+/* tab bawah */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:7;margin:0;background:var(--kertas);border-top:1.5px solid var(--garis);padding:0 0 env(safe-area-inset-bottom,0px);display:flex;gap:0;height:calc(var(--nav-h) + env(safe-area-inset-bottom,0px))}
+.tabs button{color:var(--pudar);opacity:1;font-size:13px;font-weight:700;border-bottom:0;border-top:3px solid transparent;padding:0;height:var(--nav-h)}
+.tabs button[aria-selected="true"]{color:var(--merah);border-top-color:var(--kuning)}
+.bar{bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px));padding:10px 14px;border-top:1.5px solid var(--garis);box-shadow:0 -4px 14px rgba(0,0,0,.06)}
+.ringkas .total{font-size:24px}
+#btnBayar{flex:0 0 46%;border-radius:14px;padding:14px 10px;font-size:16px}
+#btnBayar:disabled{opacity:1;background:#F0C9C4;color:#fff}
+main{padding:12px 14px calc(var(--nav-h) + 96px)}
+.status{background:#FFF4D6;border:1px solid var(--kuning);border-radius:10px;padding:6px 10px;color:#6b4e00}
+/* menu kasir: baris memanjang */
+.menu{grid-template-columns:1fr!important;gap:8px}
+.item{flex-direction:row;align-items:center;justify-content:space-between;padding:10px 10px 10px 14px;border-radius:16px;box-shadow:var(--bayang);gap:10px}
+.item .nama{font-size:17px}
+.item .sub{font-size:11.5px;margin-top:2px}
+.stepper{gap:8px;flex-shrink:0}
+.stepper button{width:40px;height:40px;border-radius:12px;font-size:22px}
+.min{background:#F7EADB}
+.qty{font-size:20px;min-width:2ch}
+/* kartu umum */
+.kartu{background:#fff;border:1px solid var(--garis);border-radius:18px;padding:14px;box-shadow:var(--bayang);margin-bottom:12px}
+.kartu h3{font-size:11.5px;letter-spacing:1px;color:var(--pudar);font-weight:800}
+.rekap-head{display:none}
+/* filter segmen */
+.filter{display:flex;gap:2px;background:#F3E6D3;border-radius:999px;padding:4px;margin-bottom:12px}
+.filter button{flex:1;border:0;background:none;border-radius:999px;padding:8px 4px;font-size:12.5px;color:var(--pudar)}
+.filter button[aria-pressed="true"]{background:var(--merah);color:#fff;box-shadow:0 2px 6px rgba(200,32,26,.35)}
+.rentang{align-items:center}
+.rentang select,.rentang input{border-radius:12px;background:#fff;font-weight:700;font-size:13px}
+#rInfoPeg{background:#fff;border:1px solid var(--garis);border-radius:12px;padding:8px 10px;font-size:12px}
+/* angka rekap */
+.angka{grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.angka div{background:#fff;border:1px solid var(--garis);border-radius:16px;padding:11px 12px;box-shadow:var(--bayang)}
+.angka span{font-size:10.5px;letter-spacing:.7px;text-transform:uppercase;font-weight:800}
+.angka b{font-size:20px}
+.angka b.kecil{font:700 13px var(--f-body);display:block;margin-top:3px;line-height:1.35}
+.angka .besar{background:linear-gradient(150deg,#D9281D,#B3140D);border:0;border-radius:20px;padding:16px;box-shadow:0 8px 18px rgba(185,22,14,.28)}
+.angka .besar .hero-lbl{font-size:10.5px;opacity:.9}
+.angka .besar .hero-lbl span{display:inline;font-size:inherit;letter-spacing:inherit;color:inherit}
+.angka .besar>b{font-size:34px;display:block;margin:4px 0 2px}
+.hero-sub{display:block;font-size:12px;opacity:.92}
+.hero-sub b{font:inherit}
+.ubin-kuning{background:#FFF8DC!important;border:1.5px solid #F2CF55!important}
+.ubin-kuning span{color:#8a6200!important}
+/* per varian */
+.vbar{display:grid;grid-template-columns:minmax(0,1fr) 44% auto;align-items:center;gap:10px;padding:6px 0;font-size:14px}
+.vbar i{display:block;height:8px;border-radius:999px;background:#F3E6D3;overflow:hidden}
+.vbar em{display:block;height:100%;border-radius:999px}
+.vbar b{font-size:13px;min-width:6ch;text-align:right}
+.vlain{display:block;margin-top:6px;font-size:12px;color:var(--pudar);text-decoration:underline;padding:2px 0}
+/* stok */
+.stokbar{height:8px;border-radius:999px;background:#F3E6D3;overflow:hidden;margin:8px 0 6px}
+.stokbar em{display:block;height:100%;width:0;background:var(--merah);border-radius:999px}
+.stok-ket{margin:0 0 6px;font-size:12px;color:var(--pudar);line-height:1.45}
+.stok-ket b{color:var(--tinta)}
+/* daftar transaksi */
+.trx b{font-family:var(--f-display);font-size:16px}
+.chip{background:#FFF1C9;border-color:#F2CF55;color:#6b4e00}
+/* pengaturan dilipat */
+details.atur{padding:0;overflow:hidden}
+details.atur>summary{list-style:none;cursor:pointer;padding:14px;font-weight:800;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+details.atur>summary::-webkit-details-marker{display:none}
+details.atur>summary::after{content:"▾";font-size:16px;transition:transform .2s}
+details.atur[open]>summary::after{transform:rotate(180deg)}
+details.atur>.kartu{margin:0 12px 12px;box-shadow:none;background:var(--krem)}
+/* pesanan belum bayar */
+.pending{border-radius:16px;box-shadow:var(--bayang)}
+/* dashboard */
+#pDash .angka>div:nth-child(2){order:-1;grid-column:1/-1;background:linear-gradient(150deg,#D9281D,#B3140D);color:#fff;border:0;border-radius:20px;padding:16px;box-shadow:0 8px 18px rgba(185,22,14,.28)}
+#pDash .angka>div:nth-child(2) span{color:#fff;opacity:.9}
+#pDash .angka>div:nth-child(2) b{font-size:34px}
+#pDash .angka>div:first-child{grid-column:1/-1}
+.dash-sub input{border-radius:12px;background:#fff}
+.leg{padding:9px 0}
+/* lembar bayar */
+.lembar-in{border-radius:24px 24px 0 0}
+body.pemilik .pill-st{display:none}
+.angka .besar .hero-sub b{font:inherit;font-weight:800}
+.ringkas{flex:1 1 auto;min-width:0;flex-direction:column;align-items:flex-start;gap:2px}
+.ringkas>div{min-width:0}
+#btnReset{order:2;background:none;border:0;padding:0;font-size:11.5px;color:var(--pudar);text-decoration:underline;font-weight:700}
+#btnBayar{flex:0 0 auto;min-width:46%;white-space:nowrap}
+#pRekap .rentang{display:inline-flex;vertical-align:middle;margin:0 6px 10px 0}
+#pRekap .rentang label{font-size:12px}
+@media (max-width:360px){.brand{font-size:19px}.item .nama{font-size:15px}.stepper button{width:36px;height:36px}}
 </style>
 </head>
 <body>
@@ -325,7 +431,16 @@ main{padding:10px 12px 112px}
 
 <header>
   <div class="top">
-    <div class="brand">Dimsum Bang Jack<small>Kasir · Blok M Square · <button id="btnKeluar" class="kunci" hidden>Keluar</button> <button id="btnNotif" class="kunci" hidden>🔔 Aktifkan notif</button></small></div>
+    <div class="brand">Dimsum Bang Jack<small id="subUser">Kasir · Blok M Square</small></div>
+    <div class="top-kanan">
+      <span class="pill-st" id="pillSt"><span class="dot" id="dot"></span><span id="pillTxt">Menghubungkan…</span></span>
+      <span class="b-pemilik" id="bPemilik" hidden>PEMILIK</span>
+      <button id="btnKeluar" class="kunci" hidden>Keluar</button>
+    </div>
+  </div>
+  <button id="btnNotif" class="kunci btn-notif" hidden>🔔 Aktifkan notif</button>
+  <div class="harga-kartu">
+    <div class="hk-teks"><b>Harga per porsi</b><small>4 pcs · semua varian</small></div>
     <div class="harga-toggle" role="group" aria-label="Harga per porsi">
       <button id="hPromo" aria-pressed="true">18rb</button>
       <button id="hNormal" aria-pressed="false">20rb</button>
@@ -340,7 +455,7 @@ main{padding:10px 12px 112px}
 
 <main>
   <section id="pKasir">
-    <p class="status"><span class="dot" id="dot"></span><span id="statusTxt">Menghubungkan ke server…</span></p>
+    <p class="status" id="statusLine"><span class="dot dot-k"></span><span id="statusTxt">Menghubungkan ke server…</span></p>
     <div class="pending" id="pendingBox" hidden>
       <h3>Belum bayar<span class="badge" id="pendingN">0</span></h3>
       <div id="pendingList"></div>
@@ -403,14 +518,13 @@ main{padding:10px 12px 112px}
       <label class="pudar" for="rKasir" style="align-self:center">Input oleh</label>
       <select id="rKasir" aria-label="Filter siapa yang input"><option value="semua">Semua</option></select>
     </div>
-    <p class="pudar" id="rLabel" style="margin:0 0 12px"></p>
     <div class="angka">
-      <div class="besar"><span>Omzet (setoran)</span><b class="num" id="rOmzet">Rp0</b></div>
-      <div><span>Porsi terjual</span><b class="num" id="rPorsi">0</b></div>
-      <div><span>Transaksi</span><b class="num" id="rTrx">0</b></div>
-      <div><span>Tunai</span><b class="num" id="rTunai">Rp0</b></div>
+      <div class="besar"><span class="hero-lbl">Omzet (setoran) · <span id="rLabel"></span></span><b class="num" id="rOmzet">Rp0</b>
+        <small class="hero-sub"><b class="num" id="rPorsi">0</b> porsi terjual · <b class="num" id="rTrx">0</b> transaksi</small></div>
+      <div><span>Tunai — harus disetor</span><b class="num" id="rTunai">Rp0</b></div>
       <div><span>QRIS / transfer</span><b class="num" id="rQris">Rp0</b></div>
-      <div><span>Belum dibayar</span><b class="num" id="rBelum">Rp0</b></div>
+      <div class="ubin-kuning"><span>Belum dibayar</span><b class="num" id="rBelum">Rp0</b></div>
+      <div><span>Dicatat oleh</span><b class="kecil" id="rOlehRingkas">—</b></div>
     </div>
     <div class="kartu">
       <h3>Per varian</h3>
@@ -419,6 +533,8 @@ main{padding:10px 12px 112px}
     <div class="kartu">
       <h3>Cek stok</h3>
       <div class="baris"><span>Porsi keluar (terjual + pegawai)</span><b class="num" id="rKeluar">0</b></div>
+      <div class="stokbar"><em id="rStokBar"></em></div>
+      <p class="stok-ket" id="rStokTxt"></p>
       <div class="baris"><span>Setara mika (25 porsi/mika)</span><b class="num" id="rMika">0</b></div>
     </div>
     <div class="kartu">
@@ -448,7 +564,11 @@ main{padding:10px 12px 112px}
         <button id="xPdf">PDF</button>
       </div>
       <p class="pasang" id="xInfo" style="margin:10px 0 0"></p>
-      <h3 style="margin:16px 0 10px">Cadangan & impor data</h3>
+    </div>
+    <details class="kartu atur" id="kartuAtur">
+    <summary>Pengaturan &amp; data</summary>
+    <div class="kartu" id="kartuCadangan" hidden>
+      <h3>Cadangan &amp; impor data</h3>
       <div class="seg">
         <button id="bBackup">Simpan cadangan</button>
         <button id="bImpor">Impor data</button>
@@ -482,6 +602,7 @@ main{padding:10px 12px 112px}
       <h3>Pasang di HP</h3>
       Android: buka aplikasi ini di <b>Chrome</b>, ketuk <b>⋮</b>, lalu pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>. iPhone: buka di <b>Safari</b>, ketuk <b>Bagikan</b>, lalu <b>Tambahkan ke Layar Utama</b>.
     </div>
+    </details>
   </section>
 </main>
 
@@ -707,6 +828,19 @@ function tampilQrisDinamis(){
     info.classList.add("statis");
   }
 }
+
+/* ---------- desain baru: per varian (18 Des 2026) ---------- */
+let varianSemua = false;
+function warnaVarian(id){ try{ return WARNA[id]; }catch(e){ return "var(--merah)"; } }
+function htmlVarian(per){
+  const ada = VARIAN.filter(v=>per[v.id]).sort((a,b)=>(per[b.id]||0)-(per[a.id]||0));
+  const daftar = varianSemua ? VARIAN : ada, mx = Math.max(1, ...VARIAN.map(v=>per[v.id]||0)), nol = VARIAN.length - ada.length;
+  const baris = daftar.map(v=>{ const q = per[v.id]||0;
+    return `<div class="vbar"><span>${v.nama}</span><i><em style="width:${q/mx*100}%;background:${warnaVarian(v.id)}"></em></i><b class="num">${q} porsi</b></div>`; }).join("");
+  return (baris || `<div class="kosong">Belum ada penjualan.</div>`)
+    + (nol ? `<button class="vlain" data-vsemua="1">${varianSemua ? "Sembunyikan varian 0 porsi" : `${nol} varian lain: 0 porsi (ketuk untuk lihat semua)`}</button>` : "");
+}
+document.addEventListener("click", e=>{ if(e.target.closest("[data-vsemua]")){ varianSemua = !varianSemua; renderRekap(); } });
 
 /* ---------- bayar ---------- */
 let bayarCtx = null;   // pesanan yang sedang dibayar: dari keranjang, atau pesanan "belum bayar" yang dilunasi
@@ -1095,7 +1229,9 @@ function renderRekap(){
   $("rQris").textContent=rp(jual.filter(t=>t.metode==="qris").reduce((a,t)=>a+t.total,0));
   $("rBelum").textContent=rp(belum.reduce((a,t)=>a+t.total,0)) + (belum.length?` (${belum.length})`:"");
   const per={}; jual.forEach(t=>Object.entries(t.items||{}).forEach(([k,v])=>per[k]=(per[k]||0)+v));
-  $("rVarian").innerHTML = VARIAN.map(v=>`<div class="baris"><span>${v.nama}</span><b class="num">${per[v.id]||0} porsi</b></div>`).join("");
+  $("rVarian").innerHTML = htmlVarian(per);
+  const olehK = Object.keys(jual.reduce((o,t)=>{o[siapa(t)||"Tanpa nama"]=(o[siapa(t)||"Tanpa nama"]||0)+1;return o;},{}));
+  $("rOlehRingkas").textContent = jual.length ? olehK.map(k=>`${k} · ${jual.filter(t=>(siapa(t)||"Tanpa nama")===k).length} trx`).join(", ") : "—";
   const grp={}; jual.forEach(t=>{const k=siapa(t)||"Tanpa nama"; grp[k]=grp[k]||{n:0,rp:0,owner:!!t.olehPemilik}; grp[k].n++; grp[k].rp+=t.total;});
   const ks=Object.keys(grp).sort((a,b)=>grp[b].rp-grp[a].rp);
   $("rOleh").innerHTML = ks.length ? ks.map(k=>`<div class="baris"><span>${k}${grp[k].owner?" (pemilik)":""}</span><b class="num">${grp[k].n} trx · ${rp(grp[k].rp)}</b></div>`).join("")
@@ -1103,6 +1239,9 @@ function renderRekap(){
   const pBelum = belum.reduce((a,t)=>a+t.porsi,0);
   $("rKeluar").textContent = porsi+pPeg+pBelum;
   $("rMika").textContent = ((porsi+pPeg+pBelum)/25).toLocaleString("id-ID",{maximumFractionDigits:1});
+  { const k = porsi+pPeg+pBelum, isi = k%25, sisa = (25-isi)%25;
+    $("rStokBar").style.width = (k && !isi ? 100 : isi/25*100) + "%";
+    $("rStokTxt").innerHTML = k ? `${k} dari ${Math.ceil(k/25)*25} porsi = <b>${(k/25).toLocaleString("id-ID",{maximumFractionDigits:2})} mika</b>. ${sisa ? `Sisa ±${sisa} porsi sebelum mika berikutnya.` : "Pas habis per mika."}` : "Belum ada porsi keluar."; }
   $("rPegawai").textContent = pPeg ? `Sudah diambil ${pPeg} porsi (jam ${peg.map(t=>jam(t.ts)+(t.kasir?" oleh "+t.kasir:"")).join(", ")}).` : "Belum diambil.";
   const R = rentangRekap(), multi = R.dari!==R.sampai;
   if(multi) $("rPegawai").textContent = pPeg ? `Total ${pPeg} porsi diambil pegawai di periode ini.` : "Tidak ada di periode ini.";
@@ -1511,14 +1650,16 @@ try{
 function terapkanPeran(){
   const owner = !!(sesi && sesi.peran==="owner");
   bolehHapus = owner;
-  $("kartuExport").hidden = !owner; $("tDash").hidden = !owner; $("kartuQris").hidden = !owner; $("kartuNotifOwner").hidden = !owner;
+  $("kartuExport").hidden = !owner; $("kartuCadangan").hidden = !owner; $("tDash").hidden = !owner;
+  $("bPemilik").hidden = !owner; $("pillSt").hidden = owner; document.body.classList.toggle("pemilik", owner);
+  $("subUser").textContent = sesi ? `Blok M Square · ${sesi.nama}` : "Kasir · Blok M Square"; $("kartuQris").hidden = !owner; $("kartuNotifOwner").hidden = !owner;
   if(PERAN_OWNER!==owner){ tampil=[]; if(unsub){ unsub(); unsub=null; } }
   PERAN_OWNER = owner;
   if(!owner){ rMode="hari"; document.querySelectorAll("#rFilter button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.rp==="hari")); $("tgl").value=hariKasir(Date.now()); $("rBln").hidden=true; $("rThn").hidden=true; $("rRentang").hidden=true; $("tgl").hidden=false; }
   $("rFilter").hidden = !owner; $("rTglWrap").hidden = !owner; $("rInfoPeg").hidden = owner;
   aturTombolNotif();
   $("btnKeluar").hidden = !sesi;
-  $("btnKeluar").textContent = sesi ? `👤 ${sesi.nama} · Keluar` : "Keluar";
+  $("btnKeluar").textContent = "Keluar";
   if(!owner && !$("pDash").hidden) tab("kasir");
   renderRekap();
 }
@@ -1527,6 +1668,10 @@ function setStatus(){
   $("dot").classList.toggle("on", !!db && on);
   $("statusTxt").textContent = !db ? "Belum login" : on ? "Tersimpan online · rekap bisa dicek pemilik"
     : "Sedang offline · transaksi disimpan di HP dan terkirim otomatis saat ada sinyal";
+  $("pillTxt").textContent = !db ? "Belum login" : on ? "Online · tersimpan" : "Offline · disimpan di HP";
+  $("pillSt").classList.toggle("off", !(db && on));
+  document.querySelectorAll(".dot-k").forEach(d=>d.classList.toggle("on", !!db && on));
+  $("statusLine").hidden = !!db && on;
 }
 window.addEventListener("online", setStatus); window.addEventListener("offline", setStatus);
 $("btnKeluar").onclick = ()=>keluar();
