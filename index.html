@@ -842,6 +842,9 @@ async function daftarPush(minta, ulang){
     let versi = ""; try{ versi = NATIVE.versi(); }catch(e){}
     await db.collection("push").doc(id).set({fcm:tok, uid:auth.currentUser.uid, nama:sesi.nama, ts:Date.now(), perangkat:("Aplikasi Android "+versi).trim()});
     lsSet("bj_push_ok", id);
+    // 18 Des 2026: HP pemilik juga langsung menerima notif "QRIS masuk" (tidak menunggu pengecekan 20 detik).
+    try{ await fetch(PUSH_URL+"/qris-daftar", {method:"POST", headers:{"Content-Type":"application/json", Authorization:"Bearer "+await tokenKu()},
+      body:JSON.stringify({fcm:tok, nama:sesi.nama})}); }catch(e){}
     return true;
   }
   if(!sesi || sesi.peran!=="owner" || !("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return false;
