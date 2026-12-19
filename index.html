@@ -591,7 +591,7 @@ body.pemilik .pill-st{display:none}
     </div>
     <div class="kartu" id="kartuNotifOwner" hidden>
       <h3>Notif transaksi ke HP pemilik</h3>
-      <p class="pasang" style="margin:0 0 8px">Notif muncul di HP ini setiap pegawai menyimpan penjualan (tunai/QRIS) atau membatalkan pesanan. Input pemilik sendiri tidak dikirim.</p>
+      <p class="pasang" style="margin:0 0 8px">Notif transaksi (tunai/QRIS/batal) dikirim ke semua HP pemilik &amp; pegawai, kecuali HP yang menginput.</p>
       <div class="seg">
         <button id="nUji">Kirim notif uji</button>
         <button id="nUlang">Daftar ulang HP ini</button>
@@ -943,7 +943,7 @@ const idBaru = now => "t"+now+Math.random().toString(36).slice(2,6);
 const NTFY_TOPIC = "bangjack-wsle9cykvu45hgtxxv", LS_NTFY = "bj_ntfy_antre";
 let ntfySibuk = false;
 function kirimNtfy(judul, pesan, tag){
-  if(!sesi || sesi.peran==="owner") return;   // pemilik tidak perlu notif dari input sendiri
+  if(!sesi) return;   // 19 Des 2026: input pemilik juga dikirim (ke HP pegawai); HP pengirim sendiri dilewati
   antrePush(judul, pesan, tag);   // sejak 20 Nov notif langsung atas nama aplikasi; ntfy tidak dipakai lagi
 }
 async function kirimAntreNtfy(){
@@ -1021,7 +1021,8 @@ async function daftarPush(minta, ulang){
 }
 function antrePush(judul, pesan, tag){
   const a = lsGet(LS_PUSH, []);
-  a.push({judul:((EMOJI[tag]||"")+" "+judul).trim(), pesan, t:Date.now()});
+  let kecuali = ""; try{ if(window.BangJackNative) kecuali = window.BangJackNative.tokenTersimpan() || ""; }catch(e){}
+  a.push({judul:((EMOJI[tag]||"")+" "+judul).trim(), pesan, kecuali, t:Date.now()});
   lsSet(LS_PUSH, a.slice(-30)); kirimAntrePush();
 }
 let pushLagi = false, pushUlang = null;
