@@ -1,0 +1,418 @@
+# Merakit aplikasi "QRIS Bang Jack" (penerus notif Livin' Merchant, dipasang di HP pemilik saja).
+# Kode ada di dalam berkas ini. Kunci tanda tangan memakai GitHub Secrets yang sama.
+name: Rakit aplikasi QRIS
+
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/qris.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  rakit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Buka kode aplikasi
+        run: |
+          rm -rf src-qris
+          mkdir -p src-qris/app/src/main/res/drawable-nodpi src-qris/app/src/main/res/values src-qris/app/src/main/java/io/github/ridwan_onze/qrisbangjack
+          cd src-qris
+          cat > settings.gradle <<'__EOF__'
+          pluginManagement {
+          repositories { google(); mavenCentral(); gradlePluginPortal() }
+          }
+          dependencyResolutionManagement {
+          repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+          repositories { google(); mavenCentral() }
+          }
+          rootProject.name = "QrisBangJack"
+          include ":app"
+          __EOF__
+          cat > build.gradle <<'__EOF__'
+          plugins { id "com.android.application" version "8.7.3" apply false }
+          __EOF__
+          cat > gradle.properties <<'__EOF__'
+          org.gradle.jvmargs=-Xmx2g -Dfile.encoding=UTF-8
+          __EOF__
+          cat > app/build.gradle <<'__EOF__'
+          plugins { id "com.android.application" }
+          android {
+          namespace "io.github.ridwan_onze.qrisbangjack"
+          compileSdk 35
+          defaultConfig {
+          applicationId "io.github.ridwan_onze.qrisbangjack"
+          minSdk 24
+          targetSdk 35
+          versionCode Integer.parseInt(System.getenv("VERSION_CODE") ?: "1")
+          versionName System.getenv("VERSION_NAME") ?: "1.0"
+          }
+          signingConfigs {
+          rilis {
+          def ks = System.getenv("KS_FILE")
+          if (ks) {
+          storeFile file(ks)
+          storePassword System.getenv("KS_PASS")
+          keyAlias System.getenv("KEY_ALIAS") ?: "my-key-alias"
+          keyPassword System.getenv("KEY_PASS") ?: System.getenv("KS_PASS")
+          }
+          }
+          }
+          buildTypes {
+          release {
+          minifyEnabled false
+          if (System.getenv("KS_FILE")) signingConfig signingConfigs.rilis
+          }
+          }
+          compileOptions {
+          sourceCompatibility JavaVersion.VERSION_17
+          targetCompatibility JavaVersion.VERSION_17
+          }
+          }
+          __EOF__
+          cat > app/src/main/AndroidManifest.xml <<'__EOF__'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+          <uses-permission android:name="android.permission.INTERNET" />
+          <uses-permission android:name="android.permission.WAKE_LOCK" />
+          <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+          <!-- supaya nama aplikasi pengirim notif (Livin' Merchant) bisa dibaca -->
+          <queries>
+          <intent>
+          <action android:name="android.intent.action.MAIN" />
+          <category android:name="android.intent.category.LAUNCHER" />
+          </intent>
+          </queries>
+          <application
+          android:allowBackup="false"
+          android:icon="@drawable/ikon"
+          android:label="@string/app_name"
+          android:theme="@android:style/Theme.Material.Light.NoActionBar">
+          <activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize">
+          <intent-filter>
+          <action android:name="android.intent.action.MAIN" />
+          <category android:name="android.intent.category.LAUNCHER" />
+          </intent-filter>
+          </activity>
+          <service
+          android:name=".PenerimaNotif"
+          android:exported="true"
+          android:label="@string/app_name"
+          android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+          <intent-filter>
+          <action android:name="android.service.notification.NotificationListenerService" />
+          </intent-filter>
+          </service>
+          </application>
+          </manifest>
+          __EOF__
+          cat > app/src/main/res/values/strings.xml <<'__EOF__'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+          <string name="app_name">QRIS Bang Jack</string>
+          </resources>
+          __EOF__
+          cat > app/src/main/java/io/github/ridwan_onze/qrisbangjack/Kirim.java <<'__EOF__'
+          package io.github.ridwan_onze.qrisbangjack;
+          import android.content.Context;
+          import android.content.SharedPreferences;
+          import android.os.PowerManager;
+          import org.json.JSONObject;
+          import java.io.ByteArrayOutputStream;
+          import java.io.InputStream;
+          import java.io.OutputStream;
+          import java.net.HttpURLConnection;
+          import java.net.URL;
+          import java.nio.charset.StandardCharsets;
+          import java.text.SimpleDateFormat;
+          import java.util.Date;
+          import java.util.Locale;
+          import java.util.concurrent.ExecutorService;
+          import java.util.concurrent.Executors;
+          /** Mengirim teks notifikasi ke server dan mencatat hasilnya. */
+          final class Kirim {
+          private static final ExecutorService ANTRIAN = Executors.newCachedThreadPool();
+          // jeda antar percobaan (detik); total sekitar 2 menit supaya notif basi tidak terkirim belakangan
+          private static final int[] JEDA = {0, 3, 10, 30, 60};
+          static SharedPreferences simpanan(Context c) {
+          return c.getSharedPreferences("qris", Context.MODE_PRIVATE);
+          }
+          static boolean alamatSah(String url) {
+          return url != null && url.startsWith("https://") && url.contains("/qris-masuk?k=");
+          }
+          static synchronized void catat(Context c, String baris) {
+          String jam = new SimpleDateFormat("dd/MM HH:mm:ss", Locale.US).format(new Date());
+          String lama = simpanan(c).getString("log", "");
+          String[] semua = (jam + "  " + baris + "\n" + lama).split("\n");
+          StringBuilder b = new StringBuilder();
+          for (int i = 0; i < semua.length && i < 15; i++) b.append(semua[i]).append('\n');
+          simpanan(c).edit().putString("log", b.toString()).apply();
+          }
+          static void kirim(Context konteks, final String teks) {
+          final Context c = konteks.getApplicationContext();
+          final String url = simpanan(c).getString("url", "");
+          if (!alamatSah(url)) {
+          catat(c, "GAGAL: alamat server belum diisi");
+          return;
+          }
+          ANTRIAN.execute(() -> {
+          PowerManager pm = (PowerManager) c.getSystemService(Context.POWER_SERVICE);
+          PowerManager.WakeLock kunci = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "qrisbangjack:kirim");
+          kunci.acquire(3 * 60 * 1000L);
+          try {
+          String galat = "";
+          for (int jeda : JEDA) {
+          try {
+          if (jeda > 0) Thread.sleep(jeda * 1000L);
+          catat(c, sekali(url, teks));
+          return;
+          } catch (InterruptedException e) {
+          return;
+          } catch (Exception e) {
+          galat = e.getMessage();
+          }
+          }
+          catat(c, "GAGAL terkirim: " + galat);
+          } finally {
+          if (kunci.isHeld()) kunci.release();
+          }
+          });
+          }
+          private static String sekali(String url, String teks) throws Exception {
+          HttpURLConnection h = (HttpURLConnection) new URL(url).openConnection();
+          try {
+          h.setRequestMethod("POST");
+          h.setConnectTimeout(10000);
+          h.setReadTimeout(20000);
+          h.setDoOutput(true);
+          h.setRequestProperty("Content-Type", "text/plain; charset=utf-8");
+          try (OutputStream o = h.getOutputStream()) {
+          o.write(teks.getBytes(StandardCharsets.UTF_8));
+          }
+          int kode = h.getResponseCode();
+          if (kode == 403) return "DITOLAK: kunci di alamat server salah";
+          if (kode != 200) throw new Exception("server menjawab " + kode);
+          ByteArrayOutputStream hasil = new ByteArrayOutputStream();
+          try (InputStream i = h.getInputStream()) {
+          byte[] b = new byte[2048];
+          for (int n; (n = i.read(b)) > 0; ) hasil.write(b, 0, n);
+          }
+          JSONObject j = new JSONObject(hasil.toString("UTF-8"));
+          if (!j.optBoolean("ok")) return "Tidak diteruskan: " + j.optString("info");
+          if (j.optBoolean("dobel")) return "Rp" + j.optInt("nominal") + " sudah diterima server sebelumnya";
+          return "Terkirim Rp" + j.optInt("nominal") + " ke " + j.optInt("penerima") + " HP";
+          } finally {
+          h.disconnect();
+          }
+          }
+          }
+          __EOF__
+          cat > app/src/main/java/io/github/ridwan_onze/qrisbangjack/PenerimaNotif.java <<'__EOF__'
+          package io.github.ridwan_onze.qrisbangjack;
+          import android.app.Notification;
+          import android.content.ComponentName;
+          import android.content.pm.PackageManager;
+          import android.os.Bundle;
+          import android.service.notification.NotificationListenerService;
+          import android.service.notification.StatusBarNotification;
+          import java.util.Locale;
+          /** Membaca notifikasi Livin' Merchant saja. Notifikasi aplikasi lain diabaikan dan tidak disimpan. */
+          public class PenerimaNotif extends NotificationListenerService {
+          @Override
+          public void onNotificationPosted(StatusBarNotification sbn) {
+          if (sbn == null || !dariLivinMerchant(sbn.getPackageName())) return;
+          Notification n = sbn.getNotification();
+          if (n == null || (n.flags & Notification.FLAG_GROUP_SUMMARY) != 0) return;
+          Bundle x = n.extras;
+          if (x == null) return;
+          CharSequence judul = x.getCharSequence(Notification.EXTRA_TITLE);
+          CharSequence isi = x.getCharSequence(Notification.EXTRA_BIG_TEXT);
+          if (isi == null) isi = x.getCharSequence(Notification.EXTRA_TEXT);
+          String teks = ((judul == null ? "" : judul) + " " + (isi == null ? "" : isi)).trim();
+          if (!teks.toLowerCase(Locale.ROOT).contains("pembayaran")) return;
+          // notifikasi yang sama sering diperbarui oleh sistem: kirim sekali saja
+          String tanda = n.when + "|" + teks;
+          String lama = Kirim.simpanan(this).getString("tanda", "");
+          if (lama.contains("\u0001" + tanda + "\u0001")) return;
+          String baru = "\u0001" + tanda + "\u0001" + lama;
+          Kirim.simpanan(this).edit().putString("tanda", baru.substring(0, Math.min(baru.length(), 4000))).apply();
+          Kirim.kirim(this, teks);
+          }
+          private boolean dariLivinMerchant(String paket) {
+          try {
+          PackageManager pm = getPackageManager();
+          String nama = pm.getApplicationLabel(pm.getApplicationInfo(paket, 0)).toString();
+          return nama.toLowerCase(Locale.ROOT).replaceAll("[^a-z]", "").contains("livinmerchant");
+          } catch (PackageManager.NameNotFoundException e) {
+          return false;
+          }
+          }
+          @Override
+          public void onListenerDisconnected() {
+          requestRebind(new ComponentName(this, PenerimaNotif.class));
+          }
+          }
+          __EOF__
+          cat > app/src/main/java/io/github/ridwan_onze/qrisbangjack/MainActivity.java <<'__EOF__'
+          package io.github.ridwan_onze.qrisbangjack;
+          import android.app.Activity;
+          import android.content.ComponentName;
+          import android.content.Intent;
+          import android.net.Uri;
+          import android.os.Bundle;
+          import android.os.Handler;
+          import android.os.Looper;
+          import android.os.PowerManager;
+          import android.provider.Settings;
+          import android.service.notification.NotificationListenerService;
+          import android.text.InputType;
+          import android.view.View;
+          import android.widget.Button;
+          import android.widget.EditText;
+          import android.widget.LinearLayout;
+          import android.widget.ScrollView;
+          import android.widget.TextView;
+          import android.widget.Toast;
+          public class MainActivity extends Activity {
+          private TextView status, riwayat;
+          private EditText alamat;
+          private final Handler jam = new Handler(Looper.getMainLooper());
+          private final Runnable segarkan = new Runnable() {
+          @Override
+          public void run() {
+          tampil();
+          jam.postDelayed(this, 2000);
+          }
+          };
+          @Override
+          protected void onCreate(Bundle b) {
+          super.onCreate(b);
+          LinearLayout l = new LinearLayout(this);
+          l.setOrientation(LinearLayout.VERTICAL);
+          int p = Math.round(20 * getResources().getDisplayMetrics().density);
+          l.setPadding(p, p, p, p);
+          teks(l, "QRIS Bang Jack", 24);
+          teks(l, "Meneruskan notif pembayaran Livin' Merchant ke aplikasi kasir.", 14);
+          status = teks(l, "", 16);
+          teks(l, "Alamat server (tempel dari aplikasi kasir: Rekap → QRIS masuk):", 14);
+          alamat = new EditText(this);
+          alamat.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+          alamat.setHint(Kirim.alamatSah(Kirim.simpanan(this).getString("url", ""))
+          ? "Sudah tersimpan (tempel lagi untuk mengganti)" : "https://…/qris-masuk?k=…");
+          l.addView(alamat);
+          tombol(l, "1. Simpan alamat", v -> {
+          String u = alamat.getText().toString().trim();
+          if (!Kirim.alamatSah(u)) {
+          Toast.makeText(this, "Alamat tidak cocok, salin lagi dari aplikasi kasir", Toast.LENGTH_LONG).show();
+          return;
+          }
+          Kirim.simpanan(this).edit().putString("url", u).apply();
+          alamat.setText("");
+          alamat.setHint("Sudah tersimpan (tempel lagi untuk mengganti)");
+          tampil();
+          });
+          tombol(l, "2. Beri akses notifikasi", v -> buka(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)));
+          tombol(l, "Kalau akses diblokir: buka info aplikasi", v -> buka(
+          new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))));
+          tombol(l, "3. Baterai tidak dibatasi", v -> buka(
+          new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName()))));
+          tombol(l, "4. Kirim tes Rp1 ke semua HP", v -> {
+          Kirim.kirim(this, "Pembayaran uji. Kamu telah menerima pembayaran Rp 1 dari TES atas nama UJI.");
+          Toast.makeText(this, "Mengirim tes…", Toast.LENGTH_SHORT).show();
+          });
+          teks(l, "Riwayat kiriman", 18);
+          riwayat = teks(l, "", 13);
+          ScrollView s = new ScrollView(this);
+          s.setFitsSystemWindows(true);
+          s.addView(l);
+          setContentView(s);
+          }
+          private TextView teks(LinearLayout l, String isi, int ukuran) {
+          TextView t = new TextView(this);
+          t.setText(isi);
+          t.setTextSize(ukuran);
+          t.setPadding(0, 12, 0, 12);
+          l.addView(t);
+          return t;
+          }
+          private void tombol(LinearLayout l, String isi, View.OnClickListener klik) {
+          Button t = new Button(this);
+          t.setText(isi);
+          t.setAllCaps(false);
+          t.setOnClickListener(klik);
+          l.addView(t);
+          }
+          private void buka(Intent i) {
+          try {
+          startActivity(i);
+          } catch (Exception e) {
+          Toast.makeText(this, "Buka lewat Pengaturan HP", Toast.LENGTH_LONG).show();
+          }
+          }
+          private void tampil() {
+          String daftar = Settings.Secure.getString(getContentResolver(), "enabled_notification_listeners");
+          boolean akses = daftar != null && daftar.contains(getPackageName() + "/");
+          boolean url = Kirim.alamatSah(Kirim.simpanan(this).getString("url", ""));
+          boolean baterai = ((PowerManager) getSystemService(POWER_SERVICE)).isIgnoringBatteryOptimizations(getPackageName());
+          status.setText((url ? "✅" : "❌") + " Alamat server\n"
+          + (akses ? "✅" : "❌") + " Akses notifikasi\n"
+          + (baterai ? "✅" : "❌") + " Baterai tidak dibatasi");
+          riwayat.setText(Kirim.simpanan(this).getString("log", ""));
+          }
+          @Override
+          protected void onResume() {
+          super.onResume();
+          NotificationListenerService.requestRebind(new ComponentName(this, PenerimaNotif.class));
+          jam.post(segarkan);
+          }
+          @Override
+          protected void onPause() {
+          super.onPause();
+          jam.removeCallbacks(segarkan);
+          }
+          }
+          __EOF__
+          cp ../icon-512.png app/src/main/res/drawable-nodpi/ikon.png
+
+      - name: Siapkan kunci tanda tangan
+        env:
+          KS_B64: ${{ secrets.KS_B64 || secrets.KS_864 }}
+        run: |
+          test -n "$KS_B64"
+          echo "$KS_B64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/kunci.keystore"
+          echo "KS_FILE=$RUNNER_TEMP/kunci.keystore" >> "$GITHUB_ENV"
+
+      - name: Rakit APK
+        working-directory: src-qris
+        env:
+          KS_PASS: ${{ secrets.KS_PASS }}
+          KEY_PASS: ${{ secrets.KEY_PASS }}
+          KEY_ALIAS: my-key-alias
+        run: |
+          export VERSION_CODE=$GITHUB_RUN_NUMBER VERSION_NAME="1.0.$GITHUB_RUN_NUMBER"
+          gradle --no-daemon --stacktrace assembleRelease
+
+      - name: Terbitkan APK (rilis "qris", tidak mengganti rilis terbaru aplikasi kasir)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp src-qris/app/build/outputs/apk/release/app-release.apk BangJackQRIS.apk
+          if gh release view qris >/dev/null 2>&1; then
+            gh release upload qris BangJackQRIS.apk --clobber
+          else
+            gh release create qris BangJackQRIS.apk --title "QRIS Bang Jack" \
+              --notes "Penerus notif Livin' Merchant ke aplikasi kasir. Pasang di HP pemilik saja." --latest=false
+          fi
