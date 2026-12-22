@@ -654,6 +654,7 @@ body.pemilik .pill-st{display:none}
       <div class="qris-tot"><span>Nominal yang harus dibayar</span><b class="num" id="qrisTotal">Rp0</b></div>
       <div class="qris-mode" id="qrisMode"></div>
       <div class="qris-cek" id="qrisCek" hidden></div>
+      <div class="qris-konfirm" id="qrisManual" style="flex-direction:column;align-items:stretch" hidden><span>Notif belum masuk? Pastikan di HP pembeli sudah <b>BERHASIL</b>, lalu <b>foto buktinya dan kirim ke WA pemilik</b>.</span><button class="btn-kecil" id="qrisManualBtn">Simpan manual</button></div>
       <p class="qris-cat">Minta pembeli scan QRIS ini (nominal sudah terisi otomatis). Begitu <b>pembayaran masuk</b>, transaksi tersimpan sendiri dan muncul <b>LUNAS</b>.</p>
     </div>
     <button class="btn-nanti" id="btnNanti" hidden>Bayar nanti (catat dulu sebagai belum bayar)</button>
@@ -879,7 +880,7 @@ function setMetode(m){
   $("mTunai").setAttribute("aria-pressed",m==="tunai");
   $("mQris").setAttribute("aria-pressed",m==="qris");
   $("blokTunai").style.display = m==="tunai"?"flex":"none";
-  $("blokQris").hidden = m!=="qris";
+  $("blokQris").hidden = m!=="qris"; aturManual();
   $("qrisTotal").textContent = rp(totalNow());
   if(m==="qris") tampilQrisDinamis();
   $("btnSimpan").textContent = m==="qris" ? "Sudah dibayar, simpan" : "Simpan transaksi";
@@ -901,7 +902,27 @@ function hitungKembali(){
 // Tunai: uang diterima harus diisi dan cukup. QRIS: notif QRIS masuk cocok, atau kasir mencentang sudah cek bukti berhasil.
 // 22 Des 2026: QRIS tidak punya tombol simpan; transaksi tersimpan otomatis saat notif pembayaran masuk cocok.
 var qrisBuka = 0, qrisProses = false;
-function qrisSudahOk(){ return !!qrisCocok; }
+function qrisSudahOk(){ return !!qrisCocok || qrisManualOk; }
+// Cadangan: kalau 60 detik notif tidak masuk, muncul kotak "Simpan manual".
+var qrisManualOk = false, qrisManualTimer = null;
+var qrisManualAntre = lsGet("bj_qris_manual", []);
+function aturManual(){
+  clearTimeout(qrisManualTimer);
+  const kotak = $("qrisManual"), b = $("qrisManualBtn");
+  kotak.hidden = true; delete b.dataset.yakin; b.textContent = "Simpan manual";
+  if(metode==="qris") qrisManualTimer = setTimeout(()=>{ if(metode==="qris" && !qrisCocok) kotak.hidden = false; }, 60000);
+}
+$("qrisManualBtn").onclick = async ()=>{
+  const b = $("qrisManualBtn");
+  if(!b.dataset.yakin){ b.dataset.yakin = "1"; b.textContent = "Ketuk lagi: foto sudah dikirim ke WA pemilik"; return; }
+  if(qrisProses) return;
+  qrisProses = true; qrisManualOk = true;
+  const t = totalNow();
+  try{
+    await $("btnSimpan").onclick();
+    if($("lembar").hidden){ qrisManualAntre = [...qrisManualAntre, {nominal:t, ts:Date.now()}].slice(-20); lsSet("bj_qris_manual", qrisManualAntre); }
+  } finally{ qrisProses = false; qrisManualOk = false; }
+};
 function qrisTercatat(id){ return tampil.some(t=>t.qrisMasuk && t.qrisMasuk.id===id); }
 async function qrisSimpanOtomatis(ev){
   if(qrisProses) return;
@@ -1092,13 +1113,14 @@ $("btnSimpan").onclick = async ()=>{
         items:{...keranjang}, porsi:porsiKeranjang(), harga:HARGA[mode], total:t, metode, bayar:u, kembali:u-t, tsBayar:now, dibayarOleh:oleh};
       if(P.data) trx.pelanggan = P.data;
       if(metode==="qris" && qrisCocok){ trx.qrisMasuk = {id:qrisCocok.id, bank:qrisCocok.bank||"", jam:jam(qrisCocok.ts)}; qrisPakai(qrisCocok.id); }
+      if(metode==="qris" && !qrisCocok) trx.qrisManual = true;
       await simpanTrx(trx);
       keranjang={}; renderMenu();
     }
   }catch(e){ $("btnSimpan").disabled=false; toast("Gagal menyimpan. Cek internet lalu coba lagi.",true); return; }
   $("lembar").hidden=true; bayarCtx=null; qrisLayar();
   tampilLunas(t, metode, u-t, P.data);
-  kirimNtfy("Pembayaran masuk", `${oleh} terima ${rp(t)} · ${metode==="qris"?"QRIS":"Tunai"}`, "moneybag");
+  kirimNtfy("Pembayaran masuk", `${oleh} terima ${rp(t)} · ${metode==="qris"?(qrisManualOk?"QRIS MANUAL, cek foto di WA":"QRIS"):"Tunai"}`, "moneybag");
 };
 $("btnNanti").onclick = async ()=>{
   const P = ambilPelanggan(); if(!P.ok) return;
@@ -1784,6 +1806,8 @@ function qrisTerima(ev, dariPush){
   if(!qrisLog.some(e=>e.id===ev.id)){ qrisLog = [ev, ...qrisLog].slice(0,40); }
   if(qrisLihat.has(ev.id)) { qrisLayar(); return; }
   qrisLihat.add(ev.id); qrisSimpanSet();
+  const i = qrisManualAntre.findIndex(x=>x.nominal===ev.nominal && Math.abs(ev.ts-x.ts) < 10*60*1000);
+  if(i>=0){ qrisManualAntre.splice(i,1); lsSet("bj_qris_manual", qrisManualAntre); qrisPakai(ev.id); }
   const bayarBuka = !$("lembar").hidden && metode==="qris";
   const cocok = bayarBuka && ev.nominal===totalNow();
   beriNotif("qris", `✅ QRIS masuk ${qrisTeks(ev)}${cocok?" · COCOK dengan pesanan ini":""}`, dariPush);
