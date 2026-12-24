@@ -21,25 +21,25 @@ body{margin:0}
 img{max-width:100%}
 /* Layout: aplikasi satu layar — header merah, tab Kasir/Rekap, grid menu, bilah keranjang menempel di bawah */
 :root{
-  --merah:#C8201A; --merah-tua:#9E1610; --krem:#FBF3E4; --kertas:#FFFDF8;
-  --tinta:#2A1A14; --pudar:#7A6558; --garis:#EADCC6; --kuning:#F6C026; --hijau:#1F8A4C;
+  --merah:#C8201A; --merah-tua:#9E1610; --latar:#FBCAB6; --krem:#FDE5DB; --kertas:#FFFDF8;
+  --tinta:#2A1A14; --pudar:#6E5548; --garis:#F1CFC0; --kuning:#F6C026; --hijau:#1F8A4C;
   --on-merah:#FFF7EC;
   --s1:#d62f2f; --s2:#2a6fd6; --s3:#e0a000; --s4:#8f4c0c; --s5:#e86aa6; --s6:#1f9e3e; --s7:#7a45d0;
   --f-display:"Baloo 2","Trebuchet MS",system-ui,sans-serif;
   --f-body:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --krem:#1C1411; --kertas:#271C18; --tinta:#F6ECDF; --pudar:#B59E8E; --garis:#3D2E27;
+  --latar:#1C1411; --krem:#1C1411; --kertas:#271C18; --tinta:#F6ECDF; --pudar:#B59E8E; --garis:#3D2E27;
   --merah:#E0362E; --merah-tua:#B82820; --kuning:#F6C026; --hijau:#3DBE73;
   --s1:#e04848; --s2:#3d84e6; --s3:#b88400; --s4:#9a4a10; --s5:#e0619c; --s6:#2aa84a; --s7:#9070e0; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --krem:#1C1411; --kertas:#271C18; --tinta:#F6ECDF; --pudar:#B59E8E; --garis:#3D2E27;
+  --latar:#1C1411; --krem:#1C1411; --kertas:#271C18; --tinta:#F6ECDF; --pudar:#B59E8E; --garis:#3D2E27;
   --merah:#E0362E; --merah-tua:#B82820; --kuning:#F6C026; --hijau:#3DBE73;
   --s1:#e04848; --s2:#3d84e6; --s3:#b88400; --s4:#9a4a10; --s5:#e0619c; --s6:#2aa84a; --s7:#9070e0; color-scheme:dark}
 
 *{box-sizing:border-box}
 html,body{height:100%}
-body{background:var(--krem);color:var(--tinta);font-family:var(--f-body);font-size:15px;-webkit-tap-highlight-color:transparent}
+body{background:var(--latar);color:var(--tinta);font-family:var(--f-body);font-size:15px;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 button:focus-visible,input:focus-visible{outline:3px solid var(--kuning);outline-offset:2px}
 .num{font-variant-numeric:tabular-nums}
@@ -311,7 +311,7 @@ main{padding:10px 12px 112px}
 
 /* === Desain baru (18 Des 2026): header kartu, menu baris, tab di bawah, kartu omzet === */
 :root{--nav-h:58px;--bayang:0 2px 10px rgba(80,30,10,.07)}
-body{background:var(--krem)}
+body{background:var(--latar)}
 header{background:linear-gradient(165deg,#DA2A1E 0%,#B9160E 100%);padding:12px 14px 12px;border-radius:0 0 22px 22px;box-shadow:0 6px 18px rgba(160,20,10,.25)}
 .top{align-items:flex-start}
 .brand{font-size:22px;line-height:1.05}
